@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
 
-class AsignmentsConfig(AppConfig):
-    default_auto_field = 'django.db.models.BigAutoField'
-    name = 'asignments'
+class AssignmentsConfig(AppConfig):
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "assignments"
