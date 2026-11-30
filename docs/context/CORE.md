@@ -78,3 +78,10 @@ No business logic in serializers or API views.
 ## Output rules for Claude
 Give complete files, one labeled code block per file. No explanations of
 basic concepts. Do not change models listed above without saying so.
+
+## Foundation facts (from accounts)
+Role mixins: <names and import path>
+DRF permissions: <names>
+URL namespace for accounts: <name>; login URL name: <name>
+Dashboard URL names: <admin / teacher / parent>
+base.html blocks: <list, e.g. title, content, extra_js>
