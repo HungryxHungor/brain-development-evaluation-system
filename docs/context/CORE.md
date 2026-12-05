@@ -80,8 +80,15 @@ Give complete files, one labeled code block per file. No explanations of
 basic concepts. Do not change models listed above without saying so.
 
 ## Foundation facts (from accounts)
-Role mixins: <names and import path>
-DRF permissions: <names>
-URL namespace for accounts: <name>; login URL name: <name>
-Dashboard URL names: <admin / teacher / parent>
-base.html blocks: <list, e.g. title, content, extra_js>
+
+Role mixins: AdminRequiredMixin, TeacherRequiredMixin, ParentRequiredMixin (from accounts.permissions import ...)
+DRF permissions: IsAdminRole, IsTeacherRole, IsParentRole (accounts.permissions)
+Enums: Role, ApprovalStatus (accounts.models)
+URL namespace for accounts: accounts; login URL name: accounts:login
+Dashboard URL names: dashboard_admin:home / accounts:teacher_dashboard / accounts:parent_dashboard
+base.html blocks: title, extra_css, content, extra_js
+Admin moderation: dashboard_admin:moderation_queue lists Activity.status=PENDING. Member B must set
+  status=PENDING when a teacher submits an activity. Admin Reject returns it to DRAFT; Remove is soft (REMOVED).
+Admin create link: dashboard_admin shows a "New library activity" button that auto-links once
+  activities:admin_create exists (Member B).
+Category deletion is blocked while any activity (any status) uses the category.

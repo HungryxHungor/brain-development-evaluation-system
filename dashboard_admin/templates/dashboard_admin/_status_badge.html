@@ -1,0 +1,1 @@
+<span class="badge {% if activity.status == 'APPROVED' %}text-bg-success{% elif activity.status == 'PENDING' %}text-bg-warning{% elif activity.status == 'REMOVED' %}text-bg-danger{% else %}text-bg-secondary{% endif %}">{{ activity.get_status_display }}</span>
