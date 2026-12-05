@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Approval queue{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Approval queue</h1>
+  <a href="{% url 'dashboard_admin:home' %}" class="btn btn-outline-secondary btn-sm">Back to dashboard</a>
+</div>
+
+<ul class="nav nav-pills mb-3">
+  <li class="nav-item">
+    <a class="nav-link {% if not role_filter %}active{% endif %}" href="{% url 'dashboard_admin:approval_queue' %}">All</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if role_filter == 'TEACHER' %}active{% endif %}" href="?role=TEACHER">Teachers</a>
+  </li>
+  <li class="nav-item">
+    <a class="nav-link {% if role_filter == 'PARENT' %}active{% endif %}" href="?role=PARENT">Parents</a>
+  </li>
+</ul>
+
+{% if pending_users %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle bg-white">
+    <thead>
+      <tr>
+        <th>Full name</th><th>Username</th><th>Role</th>
+        <th>Registration note</th><th>Registered</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for account in pending_users %}
+      <tr>
+        <td>{{ account.full_name|default:"—" }}</td>
+        <td>{{ account.username }}</td>
+        <td>{{ account.get_role_display }}</td>
+        <td style="max-width: 24rem;">{{ account.registration_note|default:"—"|linebreaksbr }}</td>
+        <td class="text-nowrap">{{ account.date_joined|date:"Y-m-d H:i" }}</td>
+        <td class="text-nowrap">
+          {% include "dashboard_admin/_action_button.html" with url_name="dashboard_admin:user_approve" label="Approve" btn_class="btn-success" %}
+          {% include "dashboard_admin/_action_button.html" with url_name="dashboard_admin:user_reject" label="Reject" btn_class="btn-outline-danger" confirm_text="Reject this registration?" %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="alert alert-secondary">No pending registrations.</div>
+{% endif %}
+{% endblock %}

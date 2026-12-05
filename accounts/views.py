@@ -5,7 +5,7 @@ from django.urls import reverse, reverse_lazy
 from django.views.generic import FormView, RedirectView, TemplateView
 
 from .forms import ApprovedAuthenticationForm, RegistrationForm
-from .permissions import AdminRequiredMixin, ParentRequiredMixin, TeacherRequiredMixin
+from .permissions import ParentRequiredMixin, TeacherRequiredMixin
 from .services import get_dashboard_url_name
 
 
@@ -54,11 +54,7 @@ class PendingApprovalView(TemplateView):
     template_name = "accounts/pending.html"
 
 
-# Placeholder dashboards: replaced later by dashboard_admin (A) and teacher/parent apps (B/C).
-class AdminDashboardView(AdminRequiredMixin, TemplateView):
-    template_name = "accounts/placeholder_dashboard.html"
-    extra_context = {"dashboard_title": "Admin dashboard"}
-
+# Placeholder dashboards: only the teacher and parent placeholders remains
 
 class TeacherDashboardView(TeacherRequiredMixin, TemplateView):
     template_name = "accounts/placeholder_dashboard.html"

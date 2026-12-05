@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}All activities{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">All activities</h1>
+  <div class="d-flex gap-2">
+    {% include "dashboard_admin/_create_activity_link.html" %}
+    <a href="{% url 'dashboard_admin:moderation_queue' %}" class="btn btn-outline-primary btn-sm">Moderation queue</a>
+    <a href="{% url 'dashboard_admin:home' %}" class="btn btn-outline-secondary btn-sm">Back to dashboard</a>
+  </div>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-md-3">
+    <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search title">
+  </div>
+  <div class="col-md-2">
+    <select name="status" class="form-select">
+      <option value="">All statuses</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if value == status_filter %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="category" class="form-select">
+      <option value="">All categories</option>
+      {% for category in category_choices %}
+        <option value="{{ category.pk }}" {% if category.pk|stringformat:"s" == category_filter %}selected{% endif %}>{{ category.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="age_group" class="form-select">
+      <option value="">All ages</option>
+      {% for value, label in age_choices %}
+        <option value="{{ value }}" {% if value == age_filter %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <select name="source_type" class="form-select">
+      <option value="">All sources</option>
+      {% for value, label in source_choices %}
+        <option value="{{ value }}" {% if value == source_filter %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-1 d-flex gap-2">
+    <button type="submit" class="btn btn-primary">Filter</button>
+    <a href="{% url 'dashboard_admin:activity_list' %}" class="btn btn-outline-secondary">Reset</a>
+  </div>
+</form>
+
+{% if activities %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle bg-white">
+    <thead>
+      <tr>
+        <th>Title</th><th>Created by</th><th>Category</th><th>Age group</th>
+        <th>Source</th><th>Status</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+    {% for activity in activities %}
+      <tr>
+        <td><a href="{% url 'dashboard_admin:activity_detail' activity.pk %}">{{ activity.title }}</a></td>
+        <td>{{ activity.created_by.full_name|default:activity.created_by.username }}</td>
+        <td>{{ activity.category.name }}</td>
+        <td>{{ activity.get_age_group_display }}</td>
+        <td>{{ activity.get_source_type_display }}</td>
+        <td>{% include "dashboard_admin/_status_badge.html" %}</td>
+        <td class="text-nowrap">
+          <a href="{% url 'dashboard_admin:activity_detail' activity.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+          {% if activity.status == "REMOVED" %}
+            {% include "dashboard_admin/_activity_action_button.html" with url_name="dashboard_admin:activity_restore" label="Restore" btn_class="btn-outline-success" %}
+          {% else %}
+            {% include "dashboard_admin/_activity_action_button.html" with url_name="dashboard_admin:activity_remove" label="Remove" btn_class="btn-outline-danger" confirm_text="Remove this activity? It can be restored later." %}
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="alert alert-secondary">No activities match the current filters.</div>
+{% endif %}
+{% endblock %}
