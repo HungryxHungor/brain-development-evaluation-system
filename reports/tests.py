@@ -1,8 +1,11 @@
 from datetime import date, timedelta
+from io import BytesIO
+from unittest.mock import patch
 
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
+from pypdf import PdfReader
 
 from accounts.models import ApprovalStatus, Role, User
 from activities.models import Activity, ActivityCategory
@@ -426,3 +429,70 @@ class ParentPortalTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Outside classroom child")
+
+    def test_pdf_download_uses_report_permissions_and_filename(self):
+        self.client.force_login(self.parent)
+        url = reverse("reports:child_progress_pdf", args=[self.child.pk])
+        date_range = {
+            "start_date": self.today.isoformat(),
+            "end_date": self.today.isoformat(),
+        }
+
+        response = self.client.get(url, date_range)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertEqual(
+            response["Content-Disposition"],
+            f'attachment; filename="progress_parents-child_{self.today.isoformat()}.pdf"',
+        )
+        self.assertTrue(response.content.startswith(b"%PDF"))
+        pdf_reader = PdfReader(BytesIO(response.content))
+        pdf_text = "\n".join(page.extract_text() or "" for page in pdf_reader.pages)
+        self.assertIn("BRAIN DEVELOPMENT EVALUATION SYSTEM", pdf_text)
+        self.assertIn("Parent's child", pdf_text)
+        self.assertIn("Parent portal room", pdf_text)
+        self.assertIn("3 years", pdf_text)
+        self.assertIn(self.today.strftime("%B"), pdf_text)
+        self.assertIn("Generated", pdf_text)
+        self.assertIn("COMPLETION RATE", pdf_text)
+        self.assertIn("100.0%", pdf_text)
+        self.assertIn("Parent portal activities", pdf_text)
+        self.assertRegex(pdf_text, r"Page 1 of \d+")
+        self.assertIn("Matched most shapes independently.", pdf_text)
+        self.assertIn("Offer a few shapes at a time.", pdf_text)
+        self.assertIn("Sort buttons or blocks together.", pdf_text)
+        self.assertIn(
+            "This report supports teacher observation and is not a clinical or diagnostic assessment.",
+            pdf_text,
+        )
+        self.assertTrue(pdf_reader.pages[0].images)
+        self.assertEqual(
+            self.client.get(
+                reverse("reports:child_progress_pdf", args=[self.other_child.pk]),
+                date_range,
+            ).status_code,
+            404,
+        )
+
+    def test_pdf_export_allows_teachers_and_admins_with_report_scope(self):
+        pdf_url = reverse("reports:child_progress_pdf", args=[self.child.pk])
+        outside_pdf_url = reverse(
+            "reports:child_progress_pdf",
+            args=[self.outside_child.pk],
+        )
+        with patch(
+            "reports.views.build_progress_report_pdf",
+            return_value=b"%PDF-test",
+        ) as render_pdf:
+            self.client.force_login(self.teacher)
+            teacher_response = self.client.get(pdf_url)
+            forbidden_teacher_response = self.client.get(outside_pdf_url)
+
+            self.client.force_login(self.admin)
+            admin_response = self.client.get(outside_pdf_url)
+
+        self.assertEqual(teacher_response.status_code, 200)
+        self.assertEqual(forbidden_teacher_response.status_code, 404)
+        self.assertEqual(admin_response.status_code, 200)
+        self.assertEqual(render_pdf.call_count, 2)

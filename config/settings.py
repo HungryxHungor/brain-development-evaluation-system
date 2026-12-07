@@ -27,6 +27,8 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+REPORT_SCHOOL_NAME = "Brain Development Evaluation System"
+
 
 # Application definition
 from django.contrib.messages import constants as message_constants  # add at top

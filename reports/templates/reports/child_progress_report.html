@@ -19,6 +19,12 @@
       </div>
     {% endfor %}
     <button class="btn btn-primary" type="submit">Update report</button>
+    {% if progress %}
+      <a class="btn btn-outline-primary"
+         href="{% url 'reports:child_progress_pdf' child.pk %}?start_date={{ start_date|date:'Y-m-d' }}&amp;end_date={{ end_date|date:'Y-m-d' }}">
+        Download PDF
+      </a>
+    {% endif %}
   </form>
 </div>
 

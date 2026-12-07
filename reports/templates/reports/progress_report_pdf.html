@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <style>
+    @page {
+      size: A4;
+      margin: 17mm 16mm 23mm 16mm;
+      @frame header_frame {
+        -pdf-frame-content: header_content;
+        left: 16mm;
+        width: 178mm;
+        top: 7mm;
+        height: 8mm;
+      }
+      @frame footer_frame {
+        -pdf-frame-content: footer_content;
+        left: 16mm;
+        width: 178mm;
+        top: 278mm;
+        height: 15mm;
+      }
+    }
+
+    body {
+      color: #263547;
+      font-family: Helvetica, Arial, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.4;
+    }
+
+    #header_content {
+      border-bottom: 1px solid #d5e0e8;
+      color: #1f5a85;
+      font-size: 8pt;
+      font-weight: bold;
+      letter-spacing: 0.5pt;
+      padding-bottom: 1.5mm;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p {
+      margin-top: 0;
+    }
+
+    h1 {
+      color: #173a56;
+      font-size: 22pt;
+      margin-bottom: 3mm;
+    }
+
+    h2 {
+      border-bottom: 1px solid #d5e0e8;
+      color: #1f5a85;
+      font-size: 13pt;
+      margin-bottom: 3mm;
+      padding-bottom: 1.5mm;
+    }
+
+    .report-meta {
+      background-color: #f0f5f8;
+      border: 1px solid #d5e0e8;
+      margin: 5mm 0;
+      padding: 3mm;
+    }
+
+    .report-meta td {
+      padding: 1mm 2mm;
+      vertical-align: top;
+    }
+
+    .summary {
+      margin: 4mm 0 7mm;
+      width: 100%;
+    }
+
+    .summary td {
+      background-color: #edf4f8;
+      border: 1px solid #d5e0e8;
+      padding: 3mm;
+      text-align: center;
+      width: 33%;
+    }
+
+    .summary-label {
+      color: #536273;
+      font-size: 8pt;
+      text-transform: uppercase;
+    }
+
+    .summary-value {
+      color: #173a56;
+      font-size: 18pt;
+      font-weight: bold;
+    }
+
+    table.data-table {
+      margin-bottom: 7mm;
+      width: 100%;
+    }
+
+    .data-table th {
+      background-color: #1f5a85;
+      color: #ffffff;
+      font-weight: bold;
+      text-align: left;
+    }
+
+    .data-table th, .data-table td {
+      border: 1px solid #d5e0e8;
+      padding: 2.2mm;
+    }
+
+    .data-table tr:nth-child(even) td {
+      background-color: #f5f8fa;
+    }
+
+    .chart {
+      display: block;
+      margin: 2mm auto 7mm;
+      width: 160mm;
+    }
+
+    .text-section {
+      margin-bottom: 5mm;
+      page-break-inside: avoid;
+    }
+
+    .text-section h3 {
+      color: #1f5a85;
+      font-size: 10.5pt;
+      margin-bottom: 1.5mm;
+    }
+
+    ul {
+      margin-top: 1mm;
+      padding-left: 6mm;
+    }
+
+    .muted {
+      color: #536273;
+    }
+
+    #footer_content {
+      border-top: 1px solid #d5e0e8;
+      color: #536273;
+      font-size: 7.5pt;
+      padding-top: 2mm;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="header_content">{{ school_name }} - Child progress report</div>
+  <h1>Child Progress Report</h1>
+
+  <table class="report-meta">
+    <tr>
+      <td><strong>Child</strong><br>{{ child.full_name }}</td>
+      <td><strong>Class</strong><br>{{ child.classroom.name }}</td>
+      <td><strong>Age group</strong><br>{{ child.classroom.get_age_group_display }}</td>
+    </tr>
+    <tr>
+      <td colspan="2"><strong>Report period</strong><br>{{ start_date|date:"F j, Y" }} to {{ end_date|date:"F j, Y" }}</td>
+      <td><strong>Generated</strong><br>{{ generated_date|date:"F j, Y" }}</td>
+    </tr>
+  </table>
+
+  <h2>Progress summary</h2>
+  <table class="summary">
+    <tr>
+      <td>
+        <div class="summary-label">Completion rate</div>
+        <div class="summary-value">{{ progress.completion_rate|floatformat:1 }}%</div>
+      </td>
+      <td>
+        <div class="summary-label">Average score</div>
+        <div class="summary-value">{{ progress.average_score|floatformat:1 }} / 10</div>
+      </td>
+      <td>
+        <div class="summary-label">Activities evaluated</div>
+        <div class="summary-value">{{ progress.total_evaluated }} / {{ progress.total_assigned }}</div>
+      </td>
+    </tr>
+  </table>
+
+  <h2>Average score by category</h2>
+  {% if progress.average_score_per_category %}
+    <table class="data-table">
+      <thead><tr><th>Activity category</th><th>Average score</th></tr></thead>
+      <tbody>
+        {% for category, score in progress.average_score_per_category.items %}
+          <tr><td>{{ category }}</td><td>{{ score|floatformat:1 }} / 10</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">No evaluated activities were recorded in this period.</p>
+  {% endif %}
+
+  <h2>Score trend</h2>
+  <img class="chart" src="data:image/png;base64,{{ trend_chart_data_uri }}" alt="Average score trend">
+
+  <h2>Teacher feedback</h2>
+  <div class="text-section">
+    <h3>Observations</h3>
+    {% if progress.latest_observations %}
+      <ul>{% for observation in progress.latest_observations %}<li>{{ observation }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="muted">No observations recorded for this period.</p>
+    {% endif %}
+  </div>
+  <div class="text-section">
+    <h3>Suggestions</h3>
+    {% if progress.latest_suggestions %}
+      <ul>{% for suggestion in progress.latest_suggestions %}<li>{{ suggestion }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="muted">No suggestions recorded for this period.</p>
+    {% endif %}
+  </div>
+  <div class="text-section">
+    <h3>Activities to try at home</h3>
+    {% if progress.latest_home_activities %}
+      <ul>{% for activity in progress.latest_home_activities %}<li>{{ activity }}</li>{% endfor %}</ul>
+    {% else %}
+      <p class="muted">No home activities recorded for this period.</p>
+    {% endif %}
+  </div>
+
+  <div id="footer_content">
+    This report supports teacher observation and is not a clinical or diagnostic assessment.<br>
+    Page <pdf:pagenumber> of <pdf:pagecount>
+  </div>
+</body>
+</html>

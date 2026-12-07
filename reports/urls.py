@@ -12,4 +12,9 @@ urlpatterns = [
         views.ChildProgressReportView.as_view(),
         name="child_progress",
     ),
+    path(
+        "children/<int:child_pk>/progress/pdf/",
+        views.ChildProgressPdfView.as_view(),
+        name="child_progress_pdf",
+    ),
 ]

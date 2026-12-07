@@ -1,7 +1,19 @@
+import base64
+from io import BytesIO
+
 from django.db.models import Avg
+from django.template.loader import render_to_string
+from django.utils import timezone
+from matplotlib.backends.backend_agg import FigureCanvasAgg
+from matplotlib.figure import Figure
+from xhtml2pdf import pisa
 
 from assignments.models import DailyAssignment
 from evaluations.models import Evaluation
+
+
+class ProgressReportPdfError(Exception):
+    pass
 
 
 def get_child_progress(child, start_date, end_date):
@@ -68,3 +80,57 @@ def get_child_progress(child, start_date, end_date):
             latest_evaluations.exclude(home_activity="").values_list("home_activity", flat=True)[:5]
         ),
     }
+
+
+def build_progress_report_pdf(*, child, start_date, end_date, progress, school_name):
+    chart_figure = Figure(figsize=(7.2, 2.5), dpi=150, facecolor="#ffffff")
+    chart_axis = chart_figure.subplots()
+    if progress["score_trend"]:
+        trend_dates, trend_scores = zip(*progress["score_trend"])
+        chart_axis.plot(
+            [trend_date.strftime("%b %d") for trend_date in trend_dates],
+            trend_scores,
+            color="#1f5a85",
+            marker="o",
+            linewidth=2,
+        )
+        chart_axis.set_ylim(0, 10)
+        chart_axis.set_ylabel("Average score (out of 10)")
+        chart_axis.grid(axis="y", color="#dce4ec", linewidth=0.8)
+    else:
+        chart_axis.text(
+            0.5,
+            0.5,
+            "No evaluated activities in this period",
+            horizontalalignment="center",
+            verticalalignment="center",
+            color="#536273",
+            transform=chart_axis.transAxes,
+        )
+        chart_axis.set_xticks([])
+        chart_axis.set_yticks([])
+
+    chart_axis.spines["top"].set_visible(False)
+    chart_axis.spines["right"].set_visible(False)
+    chart_figure.tight_layout()
+    chart_buffer = BytesIO()
+    FigureCanvasAgg(chart_figure).print_png(chart_buffer)
+    chart_image = base64.b64encode(chart_buffer.getvalue()).decode("ascii")
+
+    html = render_to_string(
+        "reports/progress_report_pdf.html",
+        {
+            "school_name": school_name,
+            "child": child,
+            "start_date": start_date,
+            "end_date": end_date,
+            "generated_date": timezone.localdate(),
+            "progress": progress,
+            "trend_chart_data_uri": chart_image,
+        },
+    )
+    pdf_buffer = BytesIO()
+    result = pisa.CreatePDF(html, dest=pdf_buffer, encoding="utf-8")
+    if result.err:
+        raise ProgressReportPdfError("The progress report PDF could not be generated.")
+    return pdf_buffer.getvalue()
