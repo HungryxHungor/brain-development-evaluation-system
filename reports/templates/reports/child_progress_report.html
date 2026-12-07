@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}{{ child.full_name }}'s progress report{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    {% if user.role == "PARENT" %}
+      <a class="btn btn-outline-secondary btn-sm mb-2" href="{% url 'reports:child_daily' child.pk %}">Daily activities</a>
+    {% elif user.role == "TEACHER" %}
+      <a class="btn btn-outline-secondary btn-sm mb-2" href="{% url 'evaluations:today' %}">Today's assignments</a>
+    {% endif %}
+    <h1 class="h3 mb-0">{{ child.full_name }}'s progress report</h1>
+  </div>
+  <form method="get" class="d-flex flex-wrap align-items-end gap-2">
+    {% for field in date_form %}
+      <div>
+        <label class="form-label mb-1" for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% for error in field.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+      </div>
+    {% endfor %}
+    <button class="btn btn-primary" type="submit">Update report</button>
+  </form>
+</div>
+
+{% if progress %}
+  <section aria-label="Progress summary" class="row g-3 mb-4">
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm"><div class="card-body">
+        <h2 class="h6 text-muted">Completion rate</h2>
+        <p class="display-6 mb-0">{{ progress.completion_rate|floatformat:2 }}%</p>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm"><div class="card-body">
+        <h2 class="h6 text-muted">Average score</h2>
+        <p class="display-6 mb-0">{{ progress.average_score|floatformat:1 }} <span class="fs-5">/ 10</span></p>
+      </div></div>
+    </div>
+    <div class="col-md-4">
+      <div class="card h-100 shadow-sm"><div class="card-body">
+        <h2 class="h6 text-muted">Activities done</h2>
+        <p class="display-6 mb-0">{{ progress.total_evaluated }} <span class="fs-5">of {{ progress.total_assigned }}</span></p>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="card shadow-sm mb-4">
+    <div class="card-body">
+      <h2 class="h5">Average score by activity category</h2>
+      {% if progress.average_score_per_category %}
+        <div class="table-responsive">
+          <table class="table table-striped align-middle mb-0">
+            <thead><tr><th scope="col">Category</th><th scope="col">Average score</th></tr></thead>
+            <tbody>
+              {% for category, score in progress.average_score_per_category.items %}
+                <tr><th scope="row">{{ category }}</th><td>{{ score|floatformat:1 }} / 10</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">There are no evaluated activities in this date range.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <div class="row g-4">
+    <section class="col-lg-6" aria-labelledby="score-trend-title">
+      <div class="card h-100 shadow-sm"><div class="card-body">
+        <h2 id="score-trend-title" class="h5">Score trend</h2>
+        {% if progress.score_trend %}
+          <canvas id="score-trend-chart" aria-label="Average score by date" role="img"></canvas>
+        {% else %}
+          <p class="text-muted mb-0">There are no score results to chart for this date range.</p>
+        {% endif %}
+      </div></div>
+    </section>
+    <section class="col-lg-6" aria-labelledby="category-score-title">
+      <div class="card h-100 shadow-sm"><div class="card-body">
+        <h2 id="category-score-title" class="h5">Average score by category</h2>
+        {% if progress.average_score_per_category %}
+          <canvas id="category-score-chart" aria-label="Average score by category" role="img"></canvas>
+        {% else %}
+          <p class="text-muted mb-0">There are no category averages to chart for this date range.</p>
+        {% endif %}
+      </div></div>
+    </section>
+  </div>
+{% elif date_form.is_bound %}
+  <div class="alert alert-warning">Please correct the date range to view this report.</div>
+{% endif %}
+
+{% include "reports/_disclaimer.html" %}
+{% endblock %}
+{% block extra_js %}
+{% if progress %}
+  {{ chart_data|json_script:"progress-chart-data" }}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const progressChartData = JSON.parse(document.getElementById("progress-chart-data").textContent);
+    const scoreTrendCanvas = document.getElementById("score-trend-chart");
+    if (scoreTrendCanvas) {
+      new Chart(scoreTrendCanvas, {
+        type: "line",
+        data: {
+          labels: progressChartData.trend_labels,
+          datasets: [{
+            label: "Average score",
+            data: progressChartData.trend_scores,
+            borderColor: "#0d6efd",
+            backgroundColor: "rgba(13, 110, 253, 0.15)",
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: { y: { min: 0, max: 10 } }
+        }
+      });
+    }
+
+    const categoryScoreCanvas = document.getElementById("category-score-chart");
+    if (categoryScoreCanvas) {
+      new Chart(categoryScoreCanvas, {
+        type: "bar",
+        data: {
+          labels: progressChartData.category_labels,
+          datasets: [{
+            label: "Average score",
+            data: progressChartData.category_scores,
+            backgroundColor: "#198754"
+          }]
+        },
+        options: {
+          responsive: true,
+          scales: { y: { min: 0, max: 10 } }
+        }
+      });
+    }
+  </script>
+{% endif %}
+{% endblock %}

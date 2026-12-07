@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Teacher assignments{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h1 class="h3 mb-0">Assignments for {{ selected_date|date:"F j, Y" }}</h1>
+  <form method="get" class="d-flex align-items-end gap-2">
+    <div>
+      <label for="{{ date_form.date.id_for_label }}" class="form-label mb-1">{{ date_form.date.label }}</label>
+      {{ date_form.date }}
+      {% for error in date_form.date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+    <button type="submit" class="btn btn-outline-primary">View date</button>
+  </form>
+</div>
+
+{% if assignments %}
+  {% regroup assignments by child as child_groups %}
+  {% for group in child_groups %}
+    <section class="card shadow-sm mb-3">
+      <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2">
+        <h2 class="h5 mb-0">{{ group.grouper.full_name }}</h2>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'reports:child_progress' group.grouper.pk %}">Progress report</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-striped align-middle mb-0">
+          <thead><tr><th>Activity</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+          <tbody>
+          {% for assignment in group.list %}
+            <tr>
+              <td>{{ assignment.activity.title }}</td>
+              <td>
+                {% if assignment.evaluation %}
+                  <span class="badge text-bg-success">Evaluated</span>
+                {% else %}
+                  <span class="badge text-bg-secondary">Pending</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                <a class="btn btn-sm btn-primary" href="{% url 'evaluations:evaluate' assignment.pk %}">
+                  {% if assignment.evaluation %}Edit evaluation{% else %}Evaluate{% endif %}
+                </a>
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endfor %}
+{% elif selected_date %}
+  <div class="alert alert-secondary">No assignments for your children on {{ selected_date }}.</div>
+{% else %}
+  <div class="alert alert-warning">Enter a valid date to view assignments.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">Admin dashboard</h1>
+<div class="row g-3">
+  <div class="col-sm-6 col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Pending registrations</div>
+      <div class="display-6">{{ counts.pending_registrations }}</div>
+      <a href="{% url 'dashboard_admin:approval_queue' %}" class="stretched-link small">Open approval queue</a>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Approved teachers</div>
+      <div class="display-6">{{ counts.approved_teachers }}</div>
+      <a href="{% url 'dashboard_admin:user_list' %}?role=TEACHER&amp;approval_status=APPROVED" class="stretched-link small">View teachers</a>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Approved parents</div>
+      <div class="display-6">{{ counts.approved_parents }}</div>
+      <a href="{% url 'dashboard_admin:user_list' %}?role=PARENT&amp;approval_status=APPROVED" class="stretched-link small">View parents</a>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Total children</div>
+      <div class="display-6">{{ counts.total_children }}</div>
+      <div class="small text-muted">Across all classrooms</div>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Pending activities</div>
+      <div class="display-6">{{ counts.pending_activities }}</div>
+            <a href="{% url 'dashboard_admin:moderation_queue' %}" class="stretched-link small">Open moderation queue</a>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

@@ -1,6 +1,8 @@
 from django.contrib.auth.views import LogoutView
 from django.urls import path
 
+from reports.views import ParentDashboardView
+
 from . import views
 
 app_name = "accounts"
@@ -11,7 +13,6 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="logout"),  # POST only (Django 5)
     path("register/", views.RegisterView.as_view(), name="register"),
     path("pending/", views.PendingApprovalView.as_view(), name="pending"),
-    path("dashboard/admin/", views.AdminDashboardView.as_view(), name="admin_dashboard"),
     path("dashboard/teacher/", views.TeacherDashboardView.as_view(), name="teacher_dashboard"),
-    path("dashboard/parent/", views.ParentDashboardView.as_view(), name="parent_dashboard"),
+    path("dashboard/parent/", ParentDashboardView.as_view(), name="parent_dashboard"),
 ]

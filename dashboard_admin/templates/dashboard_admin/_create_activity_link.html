@@ -1,0 +1,8 @@
+{# Placeholder: becomes a real link as soon as Member B defines activities:admin_create. #}
+{% url 'activities:admin_create' as create_activity_url %}
+{% if create_activity_url %}
+  <a href="{{ create_activity_url }}" class="btn btn-primary btn-sm">New library activity</a>
+{% else %}
+  <button type="button" class="btn btn-primary btn-sm" disabled
+          title="Available once the activities app provides activities:admin_create">New library activity</button>
+{% endif %}

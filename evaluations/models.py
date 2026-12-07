@@ -23,7 +23,7 @@ class Evaluation(models.Model):
     suggestions = models.TextField(blank=True)
     home_activity = models.TextField(blank=True)
     evaluated_at = models.DateTimeField(default=timezone.now)
-    # Teacher-of-classroom-only create/edit is enforced in evaluations/services.py (later phase).
+    # Teacher-of-classroom-only create/edit is enforced by evaluations.services.
 
     class Meta:
         constraints = [
