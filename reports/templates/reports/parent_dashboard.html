@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Your children's reports{% endblock %}
+{% block content %}
+<h1 class="h3 mb-2">Your children's reports</h1>
+<p class="text-muted">Choose a child to see activities and feedback from their teacher.</p>
+
+{% if children %}
+  <div class="row g-3">
+    {% for child in children %}
+      <div class="col-md-6 col-lg-4">
+        <section class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h2 class="h5">{{ child.full_name }}</h2>
+            <p class="text-muted mb-3">{{ child.classroom.name }}</p>
+            <a class="btn btn-primary" href="{% url 'reports:child_daily' child.pk %}">
+              View daily activities
+            </a>
+            <a class="btn btn-outline-primary mt-2" href="{% url 'reports:child_progress' child.pk %}">
+              View progress report
+            </a>
+          </div>
+        </section>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-secondary">
+    No children are linked to your account yet. Please contact your school to have your child linked.
+  </div>
+{% endif %}
+
+{% include "reports/_disclaimer.html" %}
+{% endblock %}

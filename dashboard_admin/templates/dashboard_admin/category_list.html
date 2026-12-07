@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Categories{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Activity categories</h1>
+  <div class="d-flex gap-2">
+    <a href="{% url 'dashboard_admin:category_create' %}" class="btn btn-primary btn-sm">New category</a>
+    <a href="{% url 'dashboard_admin:home' %}" class="btn btn-outline-secondary btn-sm">Back to dashboard</a>
+  </div>
+</div>
+
+{% if categories %}
+<div class="table-responsive">
+  <table class="table table-striped align-middle bg-white">
+    <thead><tr><th>Name</th><th>Activities</th><th>Actions</th></tr></thead>
+    <tbody>
+    {% for category in categories %}
+      <tr>
+        <td>{{ category.name }}</td>
+        <td>{{ category.activity_count }}</td>
+        <td class="text-nowrap">
+          <a href="{% url 'dashboard_admin:category_rename' category.pk %}" class="btn btn-sm btn-outline-primary">Rename</a>
+          <form method="post" action="{% url 'dashboard_admin:category_delete' category.pk %}" class="d-inline"
+                onsubmit="return confirm('Delete this category?');">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+  <div class="alert alert-secondary">No categories yet.</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ activity.title }}{% endblock %}
+{% block content %}
+{% url 'dashboard_admin:moderation_queue' as queue_url %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">{{ activity.title }} {% include "dashboard_admin/_status_badge.html" %}</h1>
+  <div class="d-flex gap-2">
+    <a href="{{ queue_url }}" class="btn btn-outline-secondary btn-sm">Moderation queue</a>
+    <a href="{% url 'dashboard_admin:activity_list' %}" class="btn btn-outline-secondary btn-sm">All activities</a>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <dl class="row mb-0">
+      <dt class="col-sm-3">Category</dt><dd class="col-sm-9">{{ activity.category.name }}</dd>
+      <dt class="col-sm-3">Age group</dt><dd class="col-sm-9">{{ activity.get_age_group_display }}</dd>
+      <dt class="col-sm-3">Difficulty</dt><dd class="col-sm-9">{{ activity.get_difficulty_display }}</dd>
+      <dt class="col-sm-3">Estimated time</dt><dd class="col-sm-9">{{ activity.est_minutes }} min</dd>
+      <dt class="col-sm-3">Source</dt><dd class="col-sm-9">{{ activity.get_source_type_display }}</dd>
+      <dt class="col-sm-3">Reference</dt><dd class="col-sm-9">{% include "dashboard_admin/_reference_link.html" %}</dd>
+      <dt class="col-sm-3">Created by</dt>
+      <dd class="col-sm-9">{{ activity.created_by.full_name|default:activity.created_by.username }}</dd>
+      <dt class="col-sm-3">Description</dt><dd class="col-sm-9">{{ activity.description|linebreaks }}</dd>
+      <dt class="col-sm-3">Instructions</dt><dd class="col-sm-9">{{ activity.instructions|linebreaks }}</dd>
+      <dt class="col-sm-3">Materials</dt><dd class="col-sm-9">{{ activity.materials|default:"—"|linebreaks }}</dd>
+      <dt class="col-sm-3">Objective</dt><dd class="col-sm-9">{{ activity.objective|linebreaks }}</dd>
+    </dl>
+  </div>
+</div>
+
+<div class="d-flex gap-2">
+  {% if activity.status == "PENDING" %}
+    {% include "dashboard_admin/_activity_action_button.html" with url_name="dashboard_admin:activity_approve" label="Approve" btn_class="btn-success" next_url=queue_url %}
+    {% include "dashboard_admin/_activity_action_button.html" with url_name="dashboard_admin:activity_reject" label="Reject" btn_class="btn-outline-danger" confirm_text="Send this activity back to draft?" next_url=queue_url %}
+  {% endif %}
+  {% if activity.status == "REMOVED" %}
+    {% include "dashboard_admin/_activity_action_button.html" with url_name="dashboard_admin:activity_restore" label="Restore" btn_class="btn-outline-success" %}
+  {% else %}
+    {% include "dashboard_admin/_activity_action_button.html" with url_name="dashboard_admin:activity_remove" label="Remove" btn_class="btn-outline-danger" confirm_text="Remove this activity? It can be restored later." %}
+  {% endif %}
+</div>
+{% endblock %}

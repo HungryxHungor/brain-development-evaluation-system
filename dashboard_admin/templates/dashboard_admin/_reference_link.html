@@ -1,0 +1,7 @@
+{% if activity.reference_url %}
+  {% if activity.reference_url|slice:":4" == "http" %}
+    <a href="{{ activity.reference_url }}" target="_blank" rel="noopener noreferrer">{{ activity.reference_url|truncatechars:40 }}</a>
+  {% else %}
+    {{ activity.reference_url|truncatechars:40 }}
+  {% endif %}
+{% else %}—{% endif %}

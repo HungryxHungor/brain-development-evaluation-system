@@ -1,0 +1,6 @@
+<form method="post" action="{% url url_name account.pk %}" class="d-inline"
+      {% if confirm_text %}onsubmit="return confirm('{{ confirm_text }}');"{% endif %}>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" class="btn btn-sm {{ btn_class }}">{{ label }}</button>
+</form>
