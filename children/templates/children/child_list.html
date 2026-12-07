@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Children</h1>
+  <a href="{% url 'children:child_create' %}" class="btn btn-primary">Add child</a>
+</div>
+<table class="table table-striped align-middle">
+  <thead>
+    <tr><th>Name</th><th>Date of birth</th><th>Classroom</th><th>Age group</th><th>Parent</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for child in children_list %}
+    <tr>
+      <td>{{ child.full_name }}</td>
+      <td>{{ child.date_of_birth|date:"Y-m-d" }}</td>
+      <td>{{ child.classroom.name }}</td>
+      <td>{{ child.classroom.age_group }} years</td>
+      <td>{% if child.parent %}{{ child.parent.full_name|default:child.parent.username }}{% else %}<span class="text-muted">Not linked</span>{% endif %}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'children:child_update' child.pk %}">Edit</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="6" class="text-muted">No children yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
