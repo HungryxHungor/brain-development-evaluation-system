@@ -4,6 +4,7 @@
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
   <div>
     <a class="btn btn-outline-secondary btn-sm mb-2" href="{% url 'reports:dashboard' %}">All children</a>
+    <a class="btn btn-outline-primary btn-sm mb-2" href="{% url 'reports:child_progress' child.pk %}">Progress report</a>
     <h1 class="h3 mb-0">{{ child.full_name }}'s daily activities</h1>
   </div>
   <form method="get" class="d-flex align-items-end gap-2">

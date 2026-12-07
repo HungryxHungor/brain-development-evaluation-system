@@ -17,7 +17,10 @@
   {% regroup assignments by child as child_groups %}
   {% for group in child_groups %}
     <section class="card shadow-sm mb-3">
-      <div class="card-header bg-white"><h2 class="h5 mb-0">{{ group.grouper.full_name }}</h2></div>
+      <div class="card-header bg-white d-flex justify-content-between align-items-center gap-2">
+        <h2 class="h5 mb-0">{{ group.grouper.full_name }}</h2>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'reports:child_progress' group.grouper.pk %}">Progress report</a>
+      </div>
       <div class="table-responsive">
         <table class="table table-striped align-middle mb-0">
           <thead><tr><th>Activity</th><th>Status</th><th class="text-end">Action</th></tr></thead>
