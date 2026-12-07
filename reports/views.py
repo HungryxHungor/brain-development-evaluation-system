@@ -1,8 +1,11 @@
 from datetime import timedelta
 
+from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.http import HttpResponse, HttpResponseBadRequest
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.text import slugify
 from django.views.generic import ListView, TemplateView
 
 from accounts.models import Role
@@ -11,7 +14,36 @@ from assignments.models import DailyAssignment
 from children.models import Child
 
 from .forms import ReportDateForm, ReportDateRangeForm
-from .services import get_child_progress
+from .services import build_progress_report_pdf, get_child_progress
+
+
+def get_progress_report_data(child, query_params):
+    today = timezone.localdate()
+    initial = {
+        "start_date": today - timedelta(days=29),
+        "end_date": today,
+    }
+
+    if "start_date" in query_params or "end_date" in query_params:
+        date_form = ReportDateRangeForm(query_params)
+        if date_form.is_valid():
+            start_date = date_form.cleaned_data["start_date"]
+            end_date = date_form.cleaned_data["end_date"]
+            progress = get_child_progress(child, start_date, end_date)
+        else:
+            start_date = end_date = progress = None
+    else:
+        date_form = ReportDateRangeForm(initial=initial)
+        start_date = initial["start_date"]
+        end_date = initial["end_date"]
+        progress = get_child_progress(child, start_date, end_date)
+
+    return {
+        "date_form": date_form,
+        "start_date": start_date,
+        "end_date": end_date,
+        "progress": progress,
+    }
 
 
 class ParentDashboardView(ParentRequiredMixin, ListView):
@@ -81,26 +113,7 @@ class ChildProgressReportView(ProgressReportAccessMixin, TemplateView):
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         child = self.get_child()
-        today = timezone.localdate()
-        initial = {
-            "start_date": today - timedelta(days=29),
-            "end_date": today,
-        }
-
-        if "start_date" in self.request.GET or "end_date" in self.request.GET:
-            date_form = ReportDateRangeForm(self.request.GET)
-            progress = (
-                get_child_progress(
-                    child,
-                    date_form.cleaned_data["start_date"],
-                    date_form.cleaned_data["end_date"],
-                )
-                if date_form.is_valid()
-                else None
-            )
-        else:
-            date_form = ReportDateRangeForm(initial=initial)
-            progress = get_child_progress(child, initial["start_date"], initial["end_date"])
+        report_data = get_progress_report_data(child, self.request.GET)
 
         chart_data = {
             "trend_labels": [],
@@ -108,20 +121,45 @@ class ChildProgressReportView(ProgressReportAccessMixin, TemplateView):
             "category_labels": [],
             "category_scores": [],
         }
-        if progress is not None:
+        if report_data["progress"] is not None:
             chart_data = {
-                "trend_labels": [trend_date.isoformat() for trend_date, _ in progress["score_trend"]],
-                "trend_scores": [score for _, score in progress["score_trend"]],
-                "category_labels": list(progress["average_score_per_category"]),
-                "category_scores": list(progress["average_score_per_category"].values()),
+                "trend_labels": [
+                    trend_date.isoformat()
+                    for trend_date, _ in report_data["progress"]["score_trend"]
+                ],
+                "trend_scores": [score for _, score in report_data["progress"]["score_trend"]],
+                "category_labels": list(report_data["progress"]["average_score_per_category"]),
+                "category_scores": list(
+                    report_data["progress"]["average_score_per_category"].values()
+                ),
             }
 
         context.update(
             {
                 "child": child,
-                "date_form": date_form,
-                "progress": progress,
+                **report_data,
                 "chart_data": chart_data,
             }
         )
         return context
+
+
+class ChildProgressPdfView(ProgressReportAccessMixin, TemplateView):
+    def get(self, request, *args, **kwargs):
+        child = self.get_child()
+        report_data = get_progress_report_data(child, request.GET)
+        if report_data["progress"] is None:
+            return HttpResponseBadRequest("Enter a valid report start and end date.")
+
+        pdf_content = build_progress_report_pdf(
+            child=child,
+            start_date=report_data["start_date"],
+            end_date=report_data["end_date"],
+            progress=report_data["progress"],
+            school_name=settings.REPORT_SCHOOL_NAME,
+        )
+        child_slug = slugify(child.full_name) or f"child-{child.pk}"
+        filename = f"progress_{child_slug}_{report_data['end_date'].isoformat()}.pdf"
+        response = HttpResponse(pdf_content, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{filename}"'
+        return response
