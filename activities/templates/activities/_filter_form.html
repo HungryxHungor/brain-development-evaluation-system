@@ -1,0 +1,9 @@
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-4">{{ filter_form.q }}</div>
+  <div class="col-md-3">{{ filter_form.category }}</div>
+  <div class="col-md-3">{{ filter_form.age_group }}</div>
+  <div class="col-md-2 d-grid"><button class="btn btn-primary" type="submit">Filter</button></div>
+  {% for errors in filter_form.errors.values %}
+    <div class="col-12 text-danger small">{{ errors|join:" " }}</div>
+  {% endfor %}
+</form>

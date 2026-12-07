@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <h1 class="h3 mb-3">Activity library</h1>
+  {% include "activities/_filter_form.html" %}
+
+  <div class="row g-3">
+    {% for a in activities %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100">
+          <div class="card-body">
+            <h2 class="h5 card-title">
+              <a href="{% url 'activities:detail' a.pk %}" class="text-decoration-none">{{ a.title }}</a>
+            </h2>
+            <p class="mb-2">
+              <span class="badge bg-secondary">{{ a.category.name }}</span>
+              <span class="badge bg-info text-dark">Age {{ a.age_group }}</span>
+              <span class="badge bg-light text-dark border">{{ a.get_difficulty_display }}</span>
+              {% if a.status != "APPROVED" %}
+                <span class="badge bg-warning text-dark">{{ a.get_status_display }}</span>
+              {% endif %}
+            </p>
+            <p class="card-text small text-muted">{{ a.description|truncatewords:25 }}</p>
+            <p class="small mb-0">About {{ a.est_minutes }} min</p>
+          </div>
+          <div class="card-footer bg-transparent d-flex gap-2">
+            <a class="btn btn-outline-secondary btn-sm" href="{% url 'activities:detail' a.pk %}">Details</a>
+            {% if a.status == "APPROVED" %}
+              {# TODO next task: replace with {% url 'assignments:assign' %}?activity={{ a.pk }} #}
+              <a class="btn btn-primary btn-sm" href="#" data-activity-id="{{ a.pk }}">Assign</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="alert alert-light border">No activities found.</div></div>
+    {% endfor %}
+  </div>
+
+  {% include "activities/_pagination.html" %}
+</div>
+{% endblock %}
