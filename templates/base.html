@@ -23,20 +23,28 @@
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:home' %}">Admin dashboard</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:approval_queue' %}">Approvals</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:user_list' %}">Users</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:category_list' %}">Categories</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:category_list' %}">Categories</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:moderation_queue' %}">Moderation</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:activity_list' %}">Activities</a></li>
+<<<<<<< HEAD
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:statistics' %}">Statistics</a></li>
 
+=======
+            <li class="nav-item"><a class="nav-link" href="{% url 'activities:admin_list' %}">Manage activities</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:statistics' %}">Statistics</a></li>
+>>>>>>> develop
             {% if user.is_staff %}
               <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Django admin</a></li>
             {% endif %}
           {% elif user.role == "TEACHER" %}
             <li class="nav-item"><a class="nav-link" href="{% url 'accounts:teacher_dashboard' %}">Teacher dashboard</a></li>
-            {# Member B/C: add children, activities, assignments, evaluations links here #}
+            <li class="nav-item"><a class="nav-link" href="{% url 'children:classroom_list' %}">Classrooms</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'children:child_list' %}">Children</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'activities:list' %}">Activity library</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'evaluations:today' %}">Today's assignments</a></li>
+            {# Member B/C: add assignments link here #}
           {% elif user.role == "PARENT" %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'accounts:parent_dashboard' %}">Parent dashboard</a></li>
-            {# Member B/C: add my child, reports links here #}
+            <li class="nav-item"><a class="nav-link" href="{% url 'reports:dashboard' %}">Parent dashboard</a></li>
           {% endif %}
         {% endif %}
       </ul>
