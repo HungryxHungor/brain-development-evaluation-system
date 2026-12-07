@@ -26,7 +26,8 @@
                         <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:category_list' %}">Categories</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:moderation_queue' %}">Moderation</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:activity_list' %}">Activities</a></li>
-            {# Member A: add statistics link here #}
+            <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:statistics' %}">Statistics</a></li>
+
             {% if user.is_staff %}
               <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Django admin</a></li>
             {% endif %}
