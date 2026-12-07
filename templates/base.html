@@ -22,13 +22,18 @@
           {% if user.role == "ADMIN" %}
             <li class="nav-item"><a class="nav-link" href="{% url 'accounts:admin_dashboard' %}">
             {# Member A: add approval queue, users, categories, moderation, statistics links here #}
+            <li class="nav-item"><a class="nav-link" href="{% url 'activities:admin_list' %}">Manage activities</a></li>
             {% if user.is_staff %}
               <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Django admin</a></li>
             {% endif %}
-          {% elif user.role == "TEACHER" %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'children:child_list' %}">
-            <li class="nav-item"><a class="nav-link" href="{% url 'children:classroom_list' %}">
-            Classrooms</a></li>Children</a></li>Teacher dashboard</a></li>
+            {% elif user.role == "TEACHER" %}
+            <li class="nav-item"><a class="nav-link" href="{% url 'children:child_list' %}">Children</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'children:classroom_list' %}">Classrooms</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'activities:list' %}">Activity library</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'accounts:teacher_dashboard' %}">Teacher dashboard</a></li>
+            {# Member B/C: add assignments, evaluations links here #}
+            
+            {% elif user.role == "PARENT" %}  
             {# Member B/C: add children, activities, assignments, evaluations links here #}
           {% elif user.role == "PARENT" %}
             <li class="nav-item"><a class="nav-link" href="{% url 'accounts:parent_dashboard' %}">Parent dashboard</a></li>

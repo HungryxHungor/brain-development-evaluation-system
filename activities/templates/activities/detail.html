@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4" style="max-width: 800px;">
+  <a href="{% if user.role == 'ADMIN' %}{% url 'activities:admin_list' %}{% else %}{% url 'activities:list' %}{% endif %}" class="small">&larr; Back</a>
+  <h1 class="h3 mt-2">{{ activity.title }}</h1>
+  <p>
+    <span class="badge bg-secondary">{{ activity.category.name }}</span>
+    <span class="badge bg-info text-dark">Age {{ activity.age_group }}</span>
+    <span class="badge bg-light text-dark border">{{ activity.get_difficulty_display }}</span>
+    <span class="badge bg-light text-dark border">{{ activity.est_minutes }} min</span>
+    {% if activity.status != "APPROVED" %}
+      <span class="badge bg-warning text-dark">{{ activity.get_status_display }}</span>
+    {% endif %}
+  </p>
+
+  <h2 class="h5 mt-4">Objective</h2>
+  <p>{{ activity.objective|linebreaksbr }}</p>
+
+  <h2 class="h5 mt-4">Instructions</h2>
+  <p>{{ activity.instructions|linebreaksbr }}</p>
+
+  <h2 class="h5 mt-4">Materials</h2>
+  <p>{{ activity.materials|default:"None needed."|linebreaksbr }}</p>
+
+  {% if activity.reference_url %}
+    <p class="small"><a href="{{ activity.reference_url }}" target="_blank" rel="noopener noreferrer">Reference link</a></p>
+  {% endif %}
+
+  <div class="d-flex gap-2 mt-4">
+    {% if user.role == "TEACHER" and activity.status == "APPROVED" %}
+      {# TODO next task: {% url 'assignments:assign' %}?activity={{ activity.pk }} #}
+      <a class="btn btn-primary" href="#" data-activity-id="{{ activity.pk }}">Assign</a>
+    {% endif %}
+    {% if user.role == "ADMIN" and activity.source_type == "LIBRARY" %}
+      <a class="btn btn-outline-secondary" href="{% url 'activities:edit' activity.pk %}">Edit</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
