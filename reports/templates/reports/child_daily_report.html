@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}{{ child.full_name }}'s daily activities{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">
+  <div>
+    <a class="btn btn-outline-secondary btn-sm mb-2" href="{% url 'reports:dashboard' %}">All children</a>
+    <h1 class="h3 mb-0">{{ child.full_name }}'s daily activities</h1>
+  </div>
+  <form method="get" class="d-flex align-items-end gap-2">
+    <div>
+      <label class="form-label mb-1" for="{{ date_form.date.id_for_label }}">{{ date_form.date.label }}</label>
+      {{ date_form.date }}
+      {% for error in date_form.date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+    <button class="btn btn-outline-primary" type="submit">View day</button>
+  </form>
+</div>
+
+{% if assignments %}
+  {% for assignment in assignments %}
+    <article class="card shadow-sm mb-3">
+      <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">
+        <h2 class="h5 mb-0">{{ assignment.activity.title }}</h2>
+        {% if assignment.evaluation %}
+          <span class="badge text-bg-success">
+            {{ assignment.evaluation.get_completion_status_display }} · Score {{ assignment.evaluation.score }}/10
+          </span>
+        {% else %}
+          <span class="badge text-bg-secondary">Waiting for teacher feedback</span>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if assignment.activity.description %}
+          <p>{{ assignment.activity.description }}</p>
+        {% endif %}
+
+        <h3 class="h6">Why this activity matters</h3>
+        <p>{{ assignment.activity.objective }}</p>
+
+        {% if assignment.activity.instructions %}
+          <h3 class="h6">What your child did</h3>
+          <p>{{ assignment.activity.instructions }}</p>
+        {% endif %}
+        {% if assignment.activity.materials %}
+          <p><strong>Materials:</strong> {{ assignment.activity.materials }}</p>
+        {% endif %}
+
+        {% if assignment.evaluation %}
+          <dl class="row mb-0">
+            {% if assignment.evaluation.developmental_objective %}
+              <dt class="col-sm-4">Skill the teacher focused on</dt>
+              <dd class="col-sm-8">{{ assignment.evaluation.developmental_objective }}</dd>
+            {% endif %}
+            {% if assignment.evaluation.observations %}
+              <dt class="col-sm-4">Teacher's observations</dt>
+              <dd class="col-sm-8">{{ assignment.evaluation.observations }}</dd>
+            {% endif %}
+            {% if assignment.evaluation.suggestions %}
+              <dt class="col-sm-4">Suggestions</dt>
+              <dd class="col-sm-8">{{ assignment.evaluation.suggestions }}</dd>
+            {% endif %}
+            {% if assignment.evaluation.home_activity %}
+              <dt class="col-sm-4">Try this at home</dt>
+              <dd class="col-sm-8">{{ assignment.evaluation.home_activity }}</dd>
+            {% endif %}
+            <dt class="col-sm-4">Time and tries</dt>
+            <dd class="col-sm-8">
+              {{ assignment.evaluation.time_taken_sec }} seconds · {{ assignment.evaluation.attempts }}
+              {% if assignment.evaluation.attempts == 1 %}try{% else %}tries{% endif %}
+            </dd>
+          </dl>
+        {% else %}
+          <p class="text-muted mb-0">Your child's teacher has not added feedback for this activity yet.</p>
+        {% endif %}
+      </div>
+    </article>
+  {% endfor %}
+{% elif selected_date %}
+  <div class="alert alert-secondary">There are no activities planned for {{ selected_date }}.</div>
+{% else %}
+  <div class="alert alert-warning">Please choose a valid date to see activities.</div>
+{% endif %}
+
+{% include "reports/_disclaimer.html" %}
+{% endblock %}

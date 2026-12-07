@@ -1,6 +1,7 @@
 from datetime import date, timedelta
 
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import ApprovalStatus, Role, User
@@ -173,3 +174,175 @@ class ChildProgressTests(TestCase):
                 "latest_home_activities": [],
             },
         )
+
+
+class ParentPortalTests(TestCase):
+    def setUp(self):
+        self.teacher = User.objects.create_user(
+            username="portal-teacher",
+            password="test-password",
+            role=Role.TEACHER,
+            approval_status=ApprovalStatus.APPROVED,
+        )
+        self.parent = User.objects.create_user(
+            username="portal-parent",
+            password="test-password",
+            role=Role.PARENT,
+            approval_status=ApprovalStatus.APPROVED,
+        )
+        self.other_parent = User.objects.create_user(
+            username="other-portal-parent",
+            password="test-password",
+            role=Role.PARENT,
+            approval_status=ApprovalStatus.APPROVED,
+        )
+        classroom = Classroom.objects.create(
+            name="Parent portal room",
+            age_group=AgeGroup.THREE,
+            teacher=self.teacher,
+        )
+        other_classroom = Classroom.objects.create(
+            name="Other parent room",
+            age_group=AgeGroup.THREE,
+            teacher=self.teacher,
+        )
+        self.child = Child.objects.create(
+            full_name="Parent's child",
+            date_of_birth=date(2023, 1, 1),
+            classroom=classroom,
+            parent=self.parent,
+        )
+        self.other_child = Child.objects.create(
+            full_name="Another parent's child",
+            date_of_birth=date(2023, 2, 1),
+            classroom=other_classroom,
+            parent=self.other_parent,
+        )
+        self.today = timezone.localdate()
+        category = ActivityCategory.objects.create(name="Parent portal activities")
+        self.activity = self.create_activity(
+            "Shape sorting",
+            category,
+            objective="Sorting shapes helps build early problem-solving skills.",
+        )
+        self.assignment = DailyAssignment.objects.create(
+            child=self.child,
+            activity=self.activity,
+            date=self.today,
+            assigned_by=self.teacher,
+        )
+        Evaluation.objects.create(
+            assignment=self.assignment,
+            score=8,
+            time_taken_sec=120,
+            attempts=2,
+            completion_status=Evaluation.CompletionStatus.COMPLETED,
+            developmental_objective="Recognizing shapes and matching them.",
+            observations="Matched most shapes independently.",
+            suggestions="Offer a few shapes at a time.",
+            home_activity="Sort buttons or blocks together.",
+        )
+        tomorrow_activity = self.create_activity(
+            "Story time",
+            category,
+            objective="Listening to stories builds language skills.",
+        )
+        DailyAssignment.objects.create(
+            child=self.child,
+            activity=tomorrow_activity,
+            date=self.today + timedelta(days=1),
+            assigned_by=self.teacher,
+        )
+
+    def create_activity(self, title, category, objective):
+        return Activity.objects.create(
+            title=title,
+            description=f"An enjoyable activity: {title.lower()}.",
+            instructions="Complete the activity together.",
+            materials="Everyday household items.",
+            objective=objective,
+            category=category,
+            age_group=AgeGroup.THREE,
+            est_minutes=10,
+            created_by=self.teacher,
+            status=Activity.Status.APPROVED,
+        )
+
+    def test_parent_dashboard_lists_only_their_own_children(self):
+        self.client.force_login(self.parent)
+
+        response = self.client.get(reverse("reports:dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Parent&#x27;s child")
+        self.assertNotContains(response, "Another parent&#x27;s child")
+        self.assertContains(
+            response,
+            "This report supports teacher observation and is not a clinical or diagnostic assessment.",
+        )
+
+    def test_existing_parent_dashboard_url_opens_the_portal(self):
+        self.client.force_login(self.parent)
+
+        response = self.client.get(reverse("accounts:parent_dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Your children's reports")
+
+    def test_parent_without_linked_children_sees_friendly_message(self):
+        unlinked_parent = User.objects.create_user(
+            username="unlinked-parent",
+            password="test-password",
+            role=Role.PARENT,
+            approval_status=ApprovalStatus.APPROVED,
+        )
+        self.client.force_login(unlinked_parent)
+
+        response = self.client.get(reverse("reports:dashboard"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "No children are linked to your account yet.")
+
+    def test_child_report_shows_daily_performance_and_teacher_feedback(self):
+        self.client.force_login(self.parent)
+
+        response = self.client.get(
+            reverse("reports:child_daily", args=[self.child.pk]),
+            {"date": self.today.isoformat()},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Shape sorting")
+        self.assertContains(response, "Score 8/10")
+        self.assertContains(response, "Why this activity matters")
+        self.assertContains(response, "Sorting shapes helps build early problem-solving skills.")
+        self.assertContains(response, "Matched most shapes independently.")
+        self.assertContains(response, "Offer a few shapes at a time.")
+        self.assertContains(response, "Sort buttons or blocks together.")
+        self.assertContains(
+            response,
+            "This report supports teacher observation and is not a clinical or diagnostic assessment.",
+        )
+        self.assertNotContains(response, "Story time")
+
+    def test_parent_can_choose_another_date(self):
+        self.client.force_login(self.parent)
+        chosen_date = self.today + timedelta(days=1)
+
+        response = self.client.get(
+            reverse("reports:child_daily", args=[self.child.pk]),
+            {"date": chosen_date.isoformat()},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Story time")
+        self.assertNotContains(response, "Shape sorting")
+
+    def test_parent_cannot_open_another_parents_child_report(self):
+        self.client.force_login(self.parent)
+
+        response = self.client.get(
+            reverse("reports:child_daily", args=[self.other_child.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)

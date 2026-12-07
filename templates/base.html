@@ -35,8 +35,7 @@
             <li class="nav-item"><a class="nav-link" href="{% url 'evaluations:today' %}">Today's assignments</a></li>
             {# Member B/C: add children, activities, and assignments links here #}
           {% elif user.role == "PARENT" %}
-            <li class="nav-item"><a class="nav-link" href="{% url 'accounts:parent_dashboard' %}">Parent dashboard</a></li>
-            {# Member B/C: add my child, reports links here #}
+            <li class="nav-item"><a class="nav-link" href="{% url 'reports:dashboard' %}">Parent dashboard</a></li>
           {% endif %}
         {% endif %}
       </ul>
