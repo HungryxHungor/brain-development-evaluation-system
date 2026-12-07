@@ -7,4 +7,9 @@ app_name = "reports"
 urlpatterns = [
     path("", views.ParentDashboardView.as_view(), name="dashboard"),
     path("children/<int:child_pk>/", views.ChildDailyReportView.as_view(), name="child_daily"),
+    path(
+        "children/<int:child_pk>/progress/",
+        views.ChildProgressReportView.as_view(),
+        name="child_progress",
+    ),
 ]

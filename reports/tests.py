@@ -196,6 +196,18 @@ class ParentPortalTests(TestCase):
             role=Role.PARENT,
             approval_status=ApprovalStatus.APPROVED,
         )
+        self.other_teacher = User.objects.create_user(
+            username="other-portal-teacher",
+            password="test-password",
+            role=Role.TEACHER,
+            approval_status=ApprovalStatus.APPROVED,
+        )
+        self.admin = User.objects.create_user(
+            username="portal-admin",
+            password="test-password",
+            role=Role.ADMIN,
+            approval_status=ApprovalStatus.APPROVED,
+        )
         classroom = Classroom.objects.create(
             name="Parent portal room",
             age_group=AgeGroup.THREE,
@@ -216,6 +228,17 @@ class ParentPortalTests(TestCase):
             full_name="Another parent's child",
             date_of_birth=date(2023, 2, 1),
             classroom=other_classroom,
+            parent=self.other_parent,
+        )
+        outside_classroom = Classroom.objects.create(
+            name="Outside classroom",
+            age_group=AgeGroup.THREE,
+            teacher=self.other_teacher,
+        )
+        self.outside_child = Child.objects.create(
+            full_name="Outside classroom child",
+            date_of_birth=date(2023, 3, 1),
+            classroom=outside_classroom,
             parent=self.other_parent,
         )
         self.today = timezone.localdate()
@@ -346,3 +369,60 @@ class ParentPortalTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 404)
+
+    def test_progress_report_uses_date_range_and_passes_chart_data_safely(self):
+        self.client.force_login(self.parent)
+
+        response = self.client.get(
+            reverse("reports:child_progress", args=[self.child.pk]),
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": self.today.isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "100.00%")
+        self.assertContains(response, "8.0")
+        self.assertContains(response, "Activities done")
+        self.assertEqual(response.context["progress"]["total_evaluated"], 1)
+        self.assertEqual(response.context["progress"]["total_assigned"], 1)
+        self.assertContains(response, "Parent portal activities")
+        self.assertContains(response, "id=\"progress-chart-data\"")
+        self.assertContains(response, "cdn.jsdelivr.net/npm/chart.js")
+        self.assertEqual(
+            response.context["chart_data"],
+            {
+                "trend_labels": [self.today.isoformat()],
+                "trend_scores": [8.0],
+                "category_labels": ["Parent portal activities"],
+                "category_scores": [8.0],
+            },
+        )
+        self.assertContains(
+            response,
+            "This report supports teacher observation and is not a clinical or diagnostic assessment.",
+        )
+
+    def test_teacher_can_view_classroom_child_but_not_another_classroom(self):
+        self.client.force_login(self.teacher)
+
+        own_child_response = self.client.get(
+            reverse("reports:child_progress", args=[self.child.pk])
+        )
+        outside_child_response = self.client.get(
+            reverse("reports:child_progress", args=[self.outside_child.pk])
+        )
+
+        self.assertEqual(own_child_response.status_code, 200)
+        self.assertEqual(outside_child_response.status_code, 404)
+
+    def test_admin_can_view_any_child_progress_report(self):
+        self.client.force_login(self.admin)
+
+        response = self.client.get(
+            reverse("reports:child_progress", args=[self.outside_child.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Outside classroom child")
