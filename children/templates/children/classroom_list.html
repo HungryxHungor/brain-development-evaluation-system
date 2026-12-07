@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Classrooms</h1>
+  <a href="{% url 'children:classroom_create' %}" class="btn btn-primary">New classroom</a>
+</div>
+<table class="table table-striped align-middle">
+  <thead>
+    <tr><th>Name</th><th>Age group</th><th>Teacher</th><th>Children</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for c in classrooms %}
+    <tr>
+      <td>{{ c.name }}</td>
+      <td>{{ c.age_group }} years</td>
+      <td>{{ c.teacher.full_name|default:c.teacher.username }}</td>
+      <td>{{ c.child_count }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'children:classroom_update' c.pk %}">Edit</a></td>
+    </tr>
+  {% empty %}
+    <tr><td colspan="5" class="text-muted">No classrooms yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

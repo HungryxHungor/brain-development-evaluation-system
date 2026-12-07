@@ -23,7 +23,7 @@
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:home' %}">Admin dashboard</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:approval_queue' %}">Approvals</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:user_list' %}">Users</a></li>
-                        <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:category_list' %}">Categories</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:category_list' %}">Categories</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:moderation_queue' %}">Moderation</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'dashboard_admin:activity_list' %}">Activities</a></li>
             {# Member A: add statistics link here #}
@@ -32,8 +32,10 @@
             {% endif %}
           {% elif user.role == "TEACHER" %}
             <li class="nav-item"><a class="nav-link" href="{% url 'accounts:teacher_dashboard' %}">Teacher dashboard</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'children:classroom_list' %}">Classrooms</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'children:child_list' %}">Children</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'evaluations:today' %}">Today's assignments</a></li>
-            {# Member B/C: add children, activities, and assignments links here #}
+            {# Member B/C: add activities and assignments links here #}
           {% elif user.role == "PARENT" %}
             <li class="nav-item"><a class="nav-link" href="{% url 'reports:dashboard' %}">Parent dashboard</a></li>
           {% endif %}
