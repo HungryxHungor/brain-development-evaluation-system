@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}{% if is_editing %}Edit evaluation{% else %}Evaluate assignment{% endif %}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <div class="mb-3">
+      <a href="{% url 'evaluations:today' %}?date={{ assignment.date|date:'Y-m-d' }}" class="btn btn-outline-secondary btn-sm">Back to assignments</a>
+    </div>
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h1 class="h3">{% if is_editing %}Edit evaluation{% else %}Evaluate assignment{% endif %}</h1>
+        <p class="text-muted">{{ assignment.child.full_name }} &middot; {{ assignment.activity.title }} &middot; {{ assignment.date }}</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+          {% endif %}
+          {% for field in form %}
+            <div class="mb-3">
+              <label for="{{ field.id_for_label }}" class="form-label">{{ field.label }}</label>
+              {% if field.name == "time_taken_sec" %}
+                <div class="input-group">
+                  {{ field }}
+                  <button type="button" class="btn btn-outline-primary" id="stopwatch-start">Start</button>
+                  <button type="button" class="btn btn-outline-secondary" id="stopwatch-stop" disabled>Stop</button>
+                  <button type="button" class="btn btn-outline-secondary" id="stopwatch-reset">Reset</button>
+                </div>
+                <div class="form-text" id="stopwatch-display" aria-live="polite">00:00</div>
+              {% else %}
+                {{ field }}
+              {% endif %}
+              {% for error in field.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+              {% if field.help_text %}<div class="form-text">{{ field.help_text|safe }}</div>{% endif %}
+            </div>
+          {% endfor %}
+          <div class="d-flex gap-2">
+            <button type="submit" class="btn btn-primary">Save evaluation</button>
+            <a href="{% url 'evaluations:today' %}?date={{ assignment.date|date:'Y-m-d' }}" class="btn btn-outline-secondary">Cancel</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+(() => {
+  const field = document.getElementById("id_time_taken_sec");
+  const display = document.getElementById("stopwatch-display");
+  const startButton = document.getElementById("stopwatch-start");
+  const stopButton = document.getElementById("stopwatch-stop");
+  const resetButton = document.getElementById("stopwatch-reset");
+  let startedAt = null;
+  let elapsedBeforeStart = 0;
+  let intervalId = null;
+
+  const render = () => {
+    const elapsed = startedAt === null
+      ? elapsedBeforeStart
+      : elapsedBeforeStart + Math.floor((Date.now() - startedAt) / 1000);
+    field.value = elapsed;
+    display.textContent = `${String(Math.floor(elapsed / 60)).padStart(2, "0")}:${String(elapsed % 60).padStart(2, "0")}`;
+  };
+
+  startButton.addEventListener("click", () => {
+    if (startedAt !== null) return;
+    elapsedBeforeStart = Number.parseInt(field.value, 10) || 0;
+    startedAt = Date.now();
+    intervalId = window.setInterval(render, 250);
+    startButton.disabled = true;
+    stopButton.disabled = false;
+    render();
+  });
+
+  stopButton.addEventListener("click", () => {
+    if (startedAt === null) return;
+    elapsedBeforeStart += Math.floor((Date.now() - startedAt) / 1000);
+    startedAt = null;
+    window.clearInterval(intervalId);
+    startButton.disabled = false;
+    stopButton.disabled = true;
+    render();
+  });
+
+  resetButton.addEventListener("click", () => {
+    startedAt = null;
+    elapsedBeforeStart = 0;
+    window.clearInterval(intervalId);
+    startButton.disabled = false;
+    stopButton.disabled = true;
+    render();
+  });
+
+  field.addEventListener("input", () => {
+    elapsedBeforeStart = Number.parseInt(field.value, 10) || 0;
+    if (startedAt !== null) startedAt = Date.now();
+    render();
+  });
+})();
+</script>
+{% endblock %}
