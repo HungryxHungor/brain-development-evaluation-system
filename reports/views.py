@@ -1,9 +1,15 @@
 from datetime import timedelta
+from io import BytesIO
 
+from django.conf import settings
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.http import HttpResponse, HttpResponseBadRequest, HttpResponseServerError
 from django.shortcuts import get_object_or_404
+from django.template.loader import render_to_string
 from django.utils import timezone
-from django.views.generic import ListView, TemplateView
+from django.utils.text import slugify
+from django.views.generic import ListView, TemplateView, View
+from xhtml2pdf import pisa
 
 from accounts.models import Role
 from accounts.permissions import ParentRequiredMixin
@@ -11,6 +17,7 @@ from assignments.models import DailyAssignment
 from children.models import Child
 
 from .forms import ReportDateForm, ReportDateRangeForm
+from .pdf import build_score_chart_data_uri
 from .services import get_child_progress
 
 
@@ -74,12 +81,7 @@ class ProgressReportAccessMixin(LoginRequiredMixin, UserPassesTestMixin):
             children = children.filter(parent=self.request.user)
         return get_object_or_404(children, pk=self.kwargs["child_pk"])
 
-
-class ChildProgressReportView(ProgressReportAccessMixin, TemplateView):
-    template_name = "reports/child_progress_report.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
+    def get_progress_report_data(self):
         child = self.get_child()
         today = timezone.localdate()
         initial = {
@@ -89,18 +91,28 @@ class ChildProgressReportView(ProgressReportAccessMixin, TemplateView):
 
         if "start_date" in self.request.GET or "end_date" in self.request.GET:
             date_form = ReportDateRangeForm(self.request.GET)
-            progress = (
-                get_child_progress(
-                    child,
-                    date_form.cleaned_data["start_date"],
-                    date_form.cleaned_data["end_date"],
-                )
-                if date_form.is_valid()
-                else None
-            )
+            if date_form.is_valid():
+                start_date = date_form.cleaned_data["start_date"]
+                end_date = date_form.cleaned_data["end_date"]
+                progress = get_child_progress(child, start_date, end_date)
+            else:
+                start_date = end_date = None
+                progress = None
         else:
             date_form = ReportDateRangeForm(initial=initial)
-            progress = get_child_progress(child, initial["start_date"], initial["end_date"])
+            start_date = initial["start_date"]
+            end_date = initial["end_date"]
+            progress = get_child_progress(child, start_date, end_date)
+
+        return child, date_form, progress, start_date, end_date
+
+
+class ChildProgressReportView(ProgressReportAccessMixin, TemplateView):
+    template_name = "reports/child_progress_report.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        child, date_form, progress, start_date, end_date = self.get_progress_report_data()
 
         chart_data = {
             "trend_labels": [],
@@ -122,6 +134,38 @@ class ChildProgressReportView(ProgressReportAccessMixin, TemplateView):
                 "date_form": date_form,
                 "progress": progress,
                 "chart_data": chart_data,
+                "report_start_date": start_date,
+                "report_end_date": end_date,
             }
         )
         return context
+
+
+class ChildProgressReportPDFView(ProgressReportAccessMixin, View):
+    def get(self, request, *args, **kwargs):
+        child, _, progress, start_date, end_date = self.get_progress_report_data()
+        if progress is None:
+            return HttpResponseBadRequest("Please provide a valid report date range.")
+
+        generated_date = timezone.localdate()
+        context = {
+            "child": child,
+            "progress": progress,
+            "start_date": start_date,
+            "end_date": end_date,
+            "generated_date": generated_date,
+            "school_name": settings.REPORT_SCHOOL_NAME,
+            "score_chart_data_uri": build_score_chart_data_uri(progress["score_trend"]),
+        }
+        html = render_to_string("reports/child_progress_report_pdf.html", context, request=request)
+        pdf_buffer = BytesIO()
+        result = pisa.CreatePDF(html, dest=pdf_buffer, encoding="utf-8")
+        if result.err:
+            return HttpResponseServerError("Unable to generate the progress report PDF.")
+
+        filename_child = slugify(child.full_name) or f"child-{child.pk}"
+        response = HttpResponse(pdf_buffer.getvalue(), content_type="application/pdf")
+        response["Content-Disposition"] = (
+            f'attachment; filename="progress_{filename_child}_{generated_date:%Y-%m-%d}.pdf"'
+        )
+        return response

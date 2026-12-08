@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>{{ child.full_name }} - Progress report</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 15mm 16mm 25mm 16mm;
+      @frame footer_frame {
+        -pdf-frame-content: footer_content;
+        left: 16mm;
+        width: 178mm;
+        top: 273mm;
+        height: 19mm;
+      }
+    }
+    body {
+      color: #23343b;
+      font-family: Helvetica, sans-serif;
+      font-size: 10pt;
+      line-height: 1.4;
+    }
+    h1, h2, h3 { color: #183f4a; margin: 0 0 7px; }
+    h1 { font-size: 21pt; }
+    h2 { font-size: 13pt; margin-top: 17px; }
+    p { margin: 0 0 7px; }
+    .school-header {
+      border-bottom: 2px solid #1f6b78;
+      color: #1f6b78;
+      font-size: 12pt;
+      font-weight: bold;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+    .meta, .summary, .category-table {
+      width: 100%;
+    }
+    .meta td { padding: 3px 12px 3px 0; vertical-align: top; }
+    .meta-label { color: #52636a; font-weight: bold; }
+    .summary { margin-top: 12px; }
+    .summary td {
+      background-color: #edf4f5;
+      border: 1px solid #d5e2e5;
+      padding: 9px;
+      text-align: center;
+      width: 33%;
+    }
+    .metric { color: #183f4a; font-size: 16pt; font-weight: bold; }
+    .metric-label { color: #52636a; font-size: 8pt; }
+    .category-table th, .category-table td {
+      border: 1px solid #d5e2e5;
+      padding: 7px 9px;
+      text-align: left;
+    }
+    .category-table th { background-color: #edf4f5; color: #183f4a; }
+    .category-table .score { text-align: right; }
+    .chart { margin-top: 5px; width: 100%; }
+    .feedback-list { margin: 0; padding-left: 18px; }
+    .feedback-list li { margin-bottom: 6px; }
+    .empty { color: #687a81; font-style: italic; }
+    #footer_content {
+      border-top: 1px solid #d5e2e5;
+      color: #52636a;
+      font-size: 7.5pt;
+      padding-top: 5px;
+      text-align: center;
+    }
+    .footer-page { color: #183f4a; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <div class="school-header">{{ school_name }}</div>
+  <h1>Progress report</h1>
+  <table class="meta">
+    <tr>
+      <td><span class="meta-label">Child:</span> {{ child.full_name }}</td>
+      <td><span class="meta-label">Class:</span> {{ child.classroom.name }}</td>
+    </tr>
+    <tr>
+      <td><span class="meta-label">Age group:</span> {{ child.classroom.get_age_group_display }}</td>
+      <td><span class="meta-label">Report period:</span> {{ start_date|date:"F j, Y" }} – {{ end_date|date:"F j, Y" }}</td>
+    </tr>
+  </table>
+
+  <h2>Summary</h2>
+  <table class="summary">
+    <tr>
+      <td><div class="metric">{{ progress.completion_rate|floatformat:2 }}%</div><div class="metric-label">Completion rate</div></td>
+      <td><div class="metric">{{ progress.average_score|floatformat:1 }} / 10</div><div class="metric-label">Average score</div></td>
+      <td><div class="metric">{{ progress.total_evaluated }} / {{ progress.total_assigned }}</div><div class="metric-label">Activities completed</div></td>
+    </tr>
+  </table>
+
+  <h2>Scores by category</h2>
+  {% if progress.average_score_per_category %}
+    <table class="category-table">
+      <thead><tr><th>Activity category</th><th class="score">Average score</th></tr></thead>
+      <tbody>
+        {% for category, score in progress.average_score_per_category.items %}
+          <tr><td>{{ category }}</td><td class="score">{{ score|floatformat:1 }} / 10</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="empty">There are no evaluated activities in this report period.</p>
+  {% endif %}
+
+  <h2>Score trend</h2>
+  <img class="chart" src="{{ score_chart_data_uri }}" alt="Average score by date">
+
+  <h2>Teacher observations</h2>
+  {% if progress.latest_observations %}
+    <ul class="feedback-list">
+      {% for observation in progress.latest_observations %}<li>{{ observation|linebreaksbr }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No teacher observations were recorded for this period.</p>
+  {% endif %}
+
+  <h2>Suggestions</h2>
+  {% if progress.latest_suggestions %}
+    <ul class="feedback-list">
+      {% for suggestion in progress.latest_suggestions %}<li>{{ suggestion|linebreaksbr }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No suggestions were recorded for this period.</p>
+  {% endif %}
+
+  <h2>Home activities</h2>
+  {% if progress.latest_home_activities %}
+    <ul class="feedback-list">
+      {% for activity in progress.latest_home_activities %}<li>{{ activity|linebreaksbr }}</li>{% endfor %}
+    </ul>
+  {% else %}
+    <p class="empty">No home activities were recorded for this period.</p>
+  {% endif %}
+
+  <div id="footer_content">
+    Generated {{ generated_date|date:"F j, Y" }} ·
+    This report supports teacher observation and is not a clinical or diagnostic assessment.
+    <br><span class="footer-page">Page <pdf:pagenumber> of <pdf:pagecount></span>
+  </div>
+</body>
+</html>
