@@ -1,0 +1,715 @@
+
+[
+  {
+    "model": "activities.activitycategory",
+    "pk": 1,
+    "fields": {
+      "name": "Problem-Solving & Logic Games"
+    }
+  },
+  {
+    "model": "activities.activitycategory",
+    "pk": 2,
+    "fields": {
+      "name": "Fine Motor & Creative Arts"
+    }
+  },
+  {
+    "model": "activities.activitycategory",
+    "pk": 3,
+    "fields": {
+      "name": "Language & Literacy Activities"
+    }
+  },
+  {
+    "model": "activities.activitycategory",
+    "pk": 4,
+    "fields": {
+      "name": "Creative Arts & Pretend Play"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 1,
+    "fields": {
+      "title": "Colour Sorting Bowls",
+      "description": "The child sorts everyday objects into bowls by colour.",
+      "instructions": "1. Place three bowls on the table, each with a different coloured paper circle inside.\n2. Pour a mix of coloured objects into a tray.\n3. Show the child how to pick one object and name its colour.\n4. Let the child place each object in the bowl with the matching colour.\n5. Count the objects in each bowl together at the end.",
+      "materials": "3 bowls, coloured paper circles, large coloured blocks or lids (too big to swallow), tray",
+      "objective": "The child practises matching and sorting by colour to build early classification skills.",
+      "category": 1,
+      "age_group": 3,
+      "difficulty": "EASY",
+      "est_minutes": 10,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 2,
+    "fields": {
+      "title": "Big and Small Match",
+      "description": "The child pairs big and small versions of the same object.",
+      "instructions": "1. Lay out a big and a small version of several objects, mixed together.\n2. Hold up one big spoon and say 'big'.\n3. Ask the child to find the small spoon and say 'small'.\n4. Continue with each pair, letting the child lead.\n5. Line the pairs up from biggest to smallest to finish.",
+      "materials": "Pairs of big and small objects (spoons, cups, balls, toy animals)",
+      "objective": "The child learns to compare sizes and use the words big and small.",
+      "category": 1,
+      "age_group": 3,
+      "difficulty": "EASY",
+      "est_minutes": 10,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 3,
+    "fields": {
+      "title": "Simple Shape Puzzle",
+      "description": "The child fits wooden or foam shapes into a matching puzzle board.",
+      "instructions": "1. Take the shapes out of the board and place them in a pile.\n2. Show the child one shape and trace its outline on the board with a finger.\n3. Invite the child to find the matching hole.\n4. Encourage turning the piece gently if it does not fit at first.\n5. Praise each success and name the shape together.",
+      "materials": "Chunky shape puzzle board with 4-6 shapes",
+      "objective": "The child develops spatial reasoning by matching shapes to their outlines.",
+      "category": 1,
+      "age_group": 3,
+      "difficulty": "MEDIUM",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 4,
+    "fields": {
+      "title": "Playdough Squish and Roll",
+      "description": "The child squeezes, rolls and pats playdough into simple forms.",
+      "instructions": "1. Give the child a ball of playdough.\n2. Show how to squeeze it with the whole hand.\n3. Roll it into a snake using both palms.\n4. Pat it flat like a pancake.\n5. Let the child make any shape they like and tell you about it.",
+      "materials": "Playdough, a plastic mat",
+      "objective": "The child strengthens hand muscles needed for later writing.",
+      "category": 2,
+      "age_group": 3,
+      "difficulty": "EASY",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 5,
+    "fields": {
+      "title": "Pom-Pom Transfer",
+      "description": "The child moves large pom-poms between bowls using a big spoon or tongs.",
+      "instructions": "1. Put large pom-poms in one bowl and place an empty bowl beside it.\n2. Demonstrate scooping one pom-pom with a spoon.\n3. Let the child carry it to the empty bowl.\n4. Repeat until the first bowl is empty.\n5. Try big tongs if the child is ready. Stay close and keep pom-poms out of mouths.",
+      "materials": "Large pom-poms, 2 bowls, a big spoon or child-safe tongs",
+      "objective": "The child improves hand control and coordination through careful scooping and carrying.",
+      "category": 2,
+      "age_group": 3,
+      "difficulty": "EASY",
+      "est_minutes": 10,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 6,
+    "fields": {
+      "title": "Finger Paint Dots",
+      "description": "The child makes dots and swirls on paper with washable finger paint.",
+      "instructions": "1. Put a small amount of paint on a paper plate.\n2. Show the child how to press one finger down to make a dot.\n3. Make dots in different places on a big sheet of paper.\n4. Try swirls and lines with the whole finger.\n5. Wash hands together when finished.",
+      "materials": "Washable finger paint, large paper, paper plate, wet cloth",
+      "objective": "The child explores colour and finger control through free creative mark-making.",
+      "category": 2,
+      "age_group": 3,
+      "difficulty": "EASY",
+      "est_minutes": 20,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 7,
+    "fields": {
+      "title": "Animal Sound Echo",
+      "description": "The child copies animal sounds and guesses the animal from a picture.",
+      "instructions": "1. Show a picture of a cow and say 'moo'.\n2. Ask the child to say 'moo' back.\n3. Show the next picture and let the child try the sound first.\n4. Mix up the pictures and ask 'Who says woof?'\n5. Let the child be the leader and make a sound for you to guess.",
+      "materials": "Animal picture cards (cow, dog, cat, duck, sheep)",
+      "objective": "The child builds listening and speaking skills by imitating sounds and linking them to pictures.",
+      "category": 3,
+      "age_group": 3,
+      "difficulty": "EASY",
+      "est_minutes": 10,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 8,
+    "fields": {
+      "title": "Picture Naming Walk",
+      "description": "The child names objects seen during a short walk around the classroom or garden.",
+      "instructions": "1. Walk slowly around the room or garden with the child.\n2. Point to an object and ask 'What is this?'\n3. If the child is unsure, say the word and let them repeat it.\n4. Add one describing word, such as 'a red ball'.\n5. At the end, ask the child to tell you their favourite thing they saw.",
+      "materials": "None needed (optional picture cards)",
+      "objective": "The child expands vocabulary by naming and describing familiar objects.",
+      "category": 3,
+      "age_group": 3,
+      "difficulty": "EASY",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 9,
+    "fields": {
+      "title": "Rhyme and Clap",
+      "description": "The child claps along to a simple rhyme and listens for rhyming words.",
+      "instructions": "1. Teach a short two-line rhyme by saying it slowly.\n2. Clap the beat together while repeating it.\n3. Pause before the last word and let the child fill it in.\n4. Ask 'Does cat rhyme with hat?'\n5. Invent silly rhyming pairs together.",
+      "materials": "A short rhyme chosen by the teacher",
+      "objective": "The child develops phonological awareness by hearing rhythm and rhyme.",
+      "category": 3,
+      "age_group": 3,
+      "difficulty": "MEDIUM",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 10,
+    "fields": {
+      "title": "Teddy Tea Party",
+      "description": "The child hosts a pretend tea party for soft toys.",
+      "instructions": "1. Set up toy cups and plates on a small mat.\n2. Seat the teddy bears around the mat.\n3. Ask the child to pour pretend tea for each guest.\n4. Encourage the child to say 'please' and 'thank you' to the toys.\n5. Tidy up together at the end of the party.",
+      "materials": "Toy tea set, soft toys, small mat",
+      "objective": "The child practises social language and caring behaviour through pretend play.",
+      "category": 4,
+      "age_group": 3,
+      "difficulty": "EASY",
+      "est_minutes": 20,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 11,
+    "fields": {
+      "title": "Dress-Up Basket",
+      "description": "The child chooses simple costumes and acts out a character.",
+      "instructions": "1. Place hats, scarves and bags in a basket.\n2. Let the child choose one or two items.\n3. Ask 'Who are you today?'\n4. Act out the character together, such as a shopkeeper or a firefighter.\n5. Help the child put the costumes back in the basket.",
+      "materials": "Basket of hats, scarves, bags and old clothes (no small buttons)",
+      "objective": "The child builds imagination and self-expression by taking on roles.",
+      "category": 4,
+      "age_group": 3,
+      "difficulty": "EASY",
+      "est_minutes": 20,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 12,
+    "fields": {
+      "title": "Scarf Dance",
+      "description": "The child moves a light scarf to slow and fast music.",
+      "instructions": "1. Give the child a light scarf.\n2. Play slow music and wave the scarf gently.\n3. Change to fast music and wave it quickly.\n4. Pretend the scarf is a bird, then rain, then wind.\n5. Stop the music so the child freezes like a statue.",
+      "materials": "Light scarves, music player, open floor space",
+      "objective": "The child connects movement with music and expresses ideas through dance.",
+      "category": 4,
+      "age_group": 3,
+      "difficulty": "EASY",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 13,
+    "fields": {
+      "title": "Pattern Bead Strings",
+      "description": "The child threads large beads following a simple colour pattern.",
+      "instructions": "1. Make a pattern of red, blue, red, blue with large beads and show it to the child.\n2. Ask what comes next.\n3. Let the child thread beads onto a string to continue the pattern.\n4. Try a three-colour pattern when ready.\n5. Wear the finished necklace or bracelet with pride. Supervise closely with small items.",
+      "materials": "Large wooden beads, a shoelace or thick string with a taped end",
+      "objective": "The child recognises and extends simple repeating patterns.",
+      "category": 1,
+      "age_group": 4,
+      "difficulty": "MEDIUM",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 14,
+    "fields": {
+      "title": "Missing Object Game",
+      "description": "The child spots which object was secretly taken from a tray.",
+      "instructions": "1. Place four familiar objects on a tray and name each one.\n2. Ask the child to close their eyes.\n3. Remove one object and hide it.\n4. Ask 'What is missing?'\n5. Add more objects to the tray as the child gets better.",
+      "materials": "Tray, 4-6 familiar objects",
+      "objective": "The child strengthens memory and attention to detail.",
+      "category": 1,
+      "age_group": 4,
+      "difficulty": "MEDIUM",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 15,
+    "fields": {
+      "title": "Toy Car Maze",
+      "description": "The child guides a toy car along a tape maze on the floor.",
+      "instructions": "1. Make a path with two lines of masking tape on the floor, with a few turns.\n2. Place a toy car at the start.\n3. Ask the child to push the car to the end without crossing the tape.\n4. Talk about turning left and right.\n5. Change the path and try again.",
+      "materials": "Masking tape, toy car",
+      "objective": "The child practises planning a route and understanding direction words.",
+      "category": 1,
+      "age_group": 4,
+      "difficulty": "MEDIUM",
+      "est_minutes": 20,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 16,
+    "fields": {
+      "title": "Snip the Paper Strips",
+      "description": "The child cuts paper strips with child-safe scissors and makes a paper chain.",
+      "instructions": "1. Draw thick straight lines on strips of paper.\n2. Show how to hold the scissors with the thumb up.\n3. Let the child snip along each line.\n4. Glue the ends of the strips to make loops.\n5. Link the loops into a paper chain.",
+      "materials": "Child-safe scissors, paper strips, glue stick",
+      "objective": "The child develops scissor control and hand coordination.",
+      "category": 2,
+      "age_group": 4,
+      "difficulty": "MEDIUM",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 17,
+    "fields": {
+      "title": "Lacing Cards",
+      "description": "The child laces a string through holes in a card.",
+      "instructions": "1. Give the child a thick card with punched holes.\n2. Show how to push the string through the first hole.\n3. Let the child pull it through and go to the next hole.\n4. Continue around the edge of the card.\n5. Tie a bow together at the end.",
+      "materials": "Lacing cards or card with punched holes, thick shoelace",
+      "objective": "The child builds finger dexterity and hand-eye coordination.",
+      "category": 2,
+      "age_group": 4,
+      "difficulty": "MEDIUM",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 18,
+    "fields": {
+      "title": "Leaf Collage Picture",
+      "description": "The child glues leaves and petals onto paper to make a picture.",
+      "instructions": "1. Collect fallen leaves and petals together.\n2. Spread glue on a sheet of paper.\n3. Let the child press the leaves on to make a tree, animal or pattern.\n4. Add crayon details if they wish.\n5. Ask the child to tell you about their picture.",
+      "materials": "Fallen leaves and petals, glue, paper, crayons",
+      "objective": "The child practises gluing and arranging materials while expressing creativity.",
+      "category": 2,
+      "age_group": 4,
+      "difficulty": "EASY",
+      "est_minutes": 25,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 19,
+    "fields": {
+      "title": "Beginning Sound Basket",
+      "description": "The child matches small objects to the first sound of their names.",
+      "instructions": "1. Put objects in a basket, such as a toy ball, bus and bear.\n2. Say 'b' clearly and ask what starts with 'b'.\n3. Let the child pick the objects that match.\n4. Repeat with a new sound.\n5. Ask the child to think of one more word for each sound.",
+      "materials": "Basket, 6-8 small safe objects with different beginning sounds",
+      "objective": "The child learns to hear the first sound in words.",
+      "category": 3,
+      "age_group": 4,
+      "difficulty": "MEDIUM",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 20,
+    "fields": {
+      "title": "Retell a Picture Story",
+      "description": "The child looks at a picture book and retells the story in their own words.",
+      "instructions": "1. Read a short picture book aloud together.\n2. Close the book and ask 'What happened first?'\n3. Show the pictures again and let the child tell the story page by page.\n4. Ask 'How did the character feel?'\n5. Praise the child's retelling.",
+      "materials": "Short picture book",
+      "objective": "The child develops sequencing and storytelling skills.",
+      "category": 3,
+      "age_group": 4,
+      "difficulty": "MEDIUM",
+      "est_minutes": 20,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 21,
+    "fields": {
+      "title": "Name Letter Hunt",
+      "description": "The child finds the letters of their own name around the room.",
+      "instructions": "1. Write the child's name in big letters on a card.\n2. Hide letter cards of their name around the room.\n3. Ask the child to find them one by one.\n4. Place the letters in the correct order under the name card.\n5. Say each letter name and sound together.",
+      "materials": "Name card, letter cards, tape",
+      "objective": "The child recognises the letters in their own name.",
+      "category": 3,
+      "age_group": 4,
+      "difficulty": "MEDIUM",
+      "est_minutes": 20,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 22,
+    "fields": {
+      "title": "Pretend Grocery Shop",
+      "description": "The child plays shopkeeper and customer with toy food and play money.",
+      "instructions": "1. Set up toy food on a table with simple price tags of 1 or 2 coins.\n2. The child acts as the shopkeeper first.\n3. Ask for two apples and let the child count them out.\n4. Pay with play coins and say thank you.\n5. Swap roles so the child can be the customer.",
+      "materials": "Toy food or real packaging, play coins, bag",
+      "objective": "The child practises counting and polite conversation in a real-life role.",
+      "category": 4,
+      "age_group": 4,
+      "difficulty": "MEDIUM",
+      "est_minutes": 25,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 23,
+    "fields": {
+      "title": "Sock Puppet Show",
+      "description": "The child makes a simple sock puppet and tells a short story with it.",
+      "instructions": "1. Give the child a clean sock.\n2. Stick on paper eyes and a felt mouth.\n3. Put the puppet on the hand and give it a name.\n4. Let the puppet say hello and tell something about itself.\n5. Perform a short show for a friend or teddy.",
+      "materials": "Clean socks, paper, felt, glue",
+      "objective": "The child expresses ideas and feelings through a puppet character.",
+      "category": 4,
+      "age_group": 4,
+      "difficulty": "EASY",
+      "est_minutes": 25,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 24,
+    "fields": {
+      "title": "Cardboard Box Vehicle",
+      "description": "The child decorates a big box and pretends it is a bus or boat.",
+      "instructions": "1. Cut the bottom off a large box so the child can step inside.\n2. Let the child paint or draw windows and wheels.\n3. Add a paper plate steering wheel.\n4. Decide where the vehicle is going.\n5. Take turns being the driver and the passengers.",
+      "materials": "Large cardboard box, paint or crayons, paper plate",
+      "objective": "The child plans and acts out an imaginative story using a self-made prop.",
+      "category": 4,
+      "age_group": 4,
+      "difficulty": "MEDIUM",
+      "est_minutes": 30,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 25,
+    "fields": {
+      "title": "Number Path Hopscotch",
+      "description": "The child hops along numbers 1 to 10 chalked on the ground.",
+      "instructions": "1. Draw a path of squares numbered 1 to 10 with chalk or tape.\n2. Show how to hop on each number in order.\n3. Say each number loudly while hopping.\n4. Ask 'Can you jump to 7?'\n5. Try going backwards from 10 to 1.",
+      "materials": "Chalk or masking tape, open space",
+      "objective": "The child links number names with order and counting.",
+      "category": 1,
+      "age_group": 5,
+      "difficulty": "MEDIUM",
+      "est_minutes": 20,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 26,
+    "fields": {
+      "title": "Build It Like the Picture",
+      "description": "The child copies a simple block building from a picture card.",
+      "instructions": "1. Show a picture card of a simple block tower or bridge.\n2. Ask the child to look carefully at the shapes and colours.\n3. Let the child build the same model with blocks.\n4. Compare the building with the picture together.\n5. Fix any differences and try a harder card.",
+      "materials": "Wooden blocks, picture cards of block models",
+      "objective": "The child strengthens planning and spatial reasoning by copying a design.",
+      "category": 1,
+      "age_group": 5,
+      "difficulty": "HARD",
+      "est_minutes": 25,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 27,
+    "fields": {
+      "title": "Odd One Out Cards",
+      "description": "The child finds which picture does not belong in a group and explains why.",
+      "instructions": "1. Show a row of four pictures where three belong together, such as three fruits and a shoe.\n2. Ask 'Which one is different?'\n3. Ask the child to say why.\n4. Move to harder rows, such as animals that fly versus swim.\n5. Let the child make a row for you to solve.",
+      "materials": "Picture cards or drawn pictures",
+      "objective": "The child develops reasoning by grouping and explaining differences.",
+      "category": 1,
+      "age_group": 5,
+      "difficulty": "MEDIUM",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 28,
+    "fields": {
+      "title": "Sand Tray Letter Writing",
+      "description": "The child traces and writes letters in a tray of sand or salt.",
+      "instructions": "1. Spread a thin layer of sand or salt in a tray.\n2. Show how to write a letter with one finger.\n3. Say the letter's sound while tracing it.\n4. Let the child copy the letter several times.\n5. Shake the tray to erase and try a new letter.",
+      "materials": "Shallow tray, sand or salt, letter cards",
+      "objective": "The child practises letter formation in a fun, low-pressure way.",
+      "category": 2,
+      "age_group": 5,
+      "difficulty": "MEDIUM",
+      "est_minutes": 15,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 29,
+    "fields": {
+      "title": "Paper Folding Animals",
+      "description": "The child folds paper into a simple animal shape and decorates it.",
+      "instructions": "1. Fold a square of paper in half to make a triangle.\n2. Fold the two corners down to make ears.\n3. Show each fold slowly and let the child copy it.\n4. Press the creases firmly.\n5. Draw a face with a marker to finish the animal.",
+      "materials": "Square paper, markers",
+      "objective": "The child follows multi-step directions and refines finger precision.",
+      "category": 2,
+      "age_group": 5,
+      "difficulty": "HARD",
+      "est_minutes": 25,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 30,
+    "fields": {
+      "title": "Paper Mat Weaving",
+      "description": "The child weaves paper strips into a coloured mat.",
+      "instructions": "1. Fold a sheet of paper in half and cut slits from the fold, leaving the edge uncut.\n2. Open the sheet to make a base.\n3. Show how to weave a paper strip over and under the slits.\n4. Let the child weave strips of different colours.\n5. Push the strips together and glue the ends.",
+      "materials": "Coloured paper, child-safe scissors, glue",
+      "objective": "The child practises an over-and-under pattern while building patience and hand control.",
+      "category": 2,
+      "age_group": 5,
+      "difficulty": "HARD",
+      "est_minutes": 30,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 31,
+    "fields": {
+      "title": "Build Three-Letter Words",
+      "description": "The child blends letter cards into simple words such as cat or sun.",
+      "instructions": "1. Lay out letter cards for c, a, t.\n2. Say each sound slowly: c - a - t.\n3. Blend the sounds together to say 'cat'.\n4. Let the child arrange the letters and read the word.\n5. Change the first letter to make 'hat' or 'mat'.",
+      "materials": "Letter cards or magnetic letters, matching picture cards",
+      "objective": "The child learns to blend sounds into simple words.",
+      "category": 3,
+      "age_group": 5,
+      "difficulty": "HARD",
+      "est_minutes": 20,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 32,
+    "fields": {
+      "title": "Story Chain Circle",
+      "description": "The group builds a story by adding one sentence each.",
+      "instructions": "1. Sit in a circle with a soft toy.\n2. Start a story with a sentence such as 'One day a bear found a key.'\n3. Pass the toy so the next child adds a sentence.\n4. Continue until everyone has spoken.\n5. Retell the finished story together.",
+      "materials": "A soft toy",
+      "objective": "The child practises listening and building sentences within a shared story.",
+      "category": 3,
+      "age_group": 5,
+      "difficulty": "MEDIUM",
+      "est_minutes": 20,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 33,
+    "fields": {
+      "title": "My Own Picture Book",
+      "description": "The child draws and dictates a short book of three or four pages.",
+      "instructions": "1. Fold and staple three sheets of paper into a small book.\n2. Ask the child what the story is about.\n3. Let the child draw a picture on each page.\n4. Write the child's words under each picture.\n5. Read the book aloud together and add a title.",
+      "materials": "Paper, stapler (adult use), crayons",
+      "objective": "The child links pictures, spoken words and written text to tell their own story.",
+      "category": 3,
+      "age_group": 5,
+      "difficulty": "HARD",
+      "est_minutes": 30,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 34,
+    "fields": {
+      "title": "Pretend Doctor's Clinic",
+      "description": "The child plays doctor and cares for a toy patient.",
+      "instructions": "1. Set up a bed for a doll and a table for the doctor.\n2. Give the child a toy stethoscope and bandages.\n3. Ask the doctor to ask the patient what hurts.\n4. Let the child choose a gentle treatment.\n5. Swap roles so the child can be the patient.",
+      "materials": "Toy doctor kit, doll, bandages, blanket",
+      "objective": "The child develops empathy and language by acting out a caring role.",
+      "category": 4,
+      "age_group": 5,
+      "difficulty": "MEDIUM",
+      "est_minutes": 25,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 35,
+    "fields": {
+      "title": "Make-Believe Restaurant",
+      "description": "The child and friends run a pretend restaurant with menus and orders.",
+      "instructions": "1. Help the children draw a simple menu with pictures.\n2. Choose a waiter, a cook and customers.\n3. The waiter takes the order and tells the cook.\n4. The cook 'prepares' the food from play items.\n5. Serve, enjoy and swap roles.",
+      "materials": "Paper, crayons, play food, plates",
+      "objective": "The child practises teamwork, turn-taking and role-based speaking.",
+      "category": 4,
+      "age_group": 5,
+      "difficulty": "MEDIUM",
+      "est_minutes": 30,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  },
+  {
+    "model": "activities.activity",
+    "pk": 36,
+    "fields": {
+      "title": "Shadow Theatre",
+      "description": "The child makes shadow characters with cut-outs and a torch.",
+      "instructions": "1. Draw and cut out simple animal shapes and tape them to sticks.\n2. Hang a white sheet or hold paper against a wall.\n3. Shine a torch from behind the cut-outs in a dim room.\n4. Let the child move the shapes and give them voices.\n5. Perform a short play for the group.",
+      "materials": "Card, craft sticks, tape, torch, white sheet or paper",
+      "objective": "The child plans and performs a short imaginative story using self-made props.",
+      "category": 4,
+      "age_group": 5,
+      "difficulty": "HARD",
+      "est_minutes": 30,
+      "source_type": "LIBRARY",
+      "reference_url": null,
+      "created_by": null,
+      "status": "APPROVED"
+    }
+  }
+]
