@@ -1,6 +1,7 @@
 from django.db.models import Q
 
 from .models import Activity
+from django.core.exceptions import PermissionDenied
 
 
 def activities_visible_to(user):
@@ -40,3 +41,67 @@ def save_library_activity(activity, admin_user):
         activity.created_by = admin_user
     activity.save()
     return activity
+
+
+
+TEACHER_EDITABLE_STATUSES = (Activity.Status.DRAFT, Activity.Status.PENDING)
+
+
+def resolve_source_type(reference_url):
+    """INTERNET if a reference URL is given, otherwise TEACHER."""
+    return Activity.SourceType.INTERNET if reference_url else Activity.SourceType.TEACHER
+
+
+def get_my_activities(teacher):
+    """Ownership filter: only activities created by this teacher (all statuses)."""
+    return (
+        Activity.objects.filter(created_by=teacher)
+        .select_related("category")
+        .order_by("-id")
+    )
+
+
+def can_teacher_edit(activity, teacher):
+    return (
+        activity.created_by_id == teacher.id
+        and activity.status in TEACHER_EDITABLE_STATUSES
+    )
+
+
+def create_teacher_activity(*, teacher, data):
+    """data: form.cleaned_data. Always PENDING; source_type derived from URL."""
+    data = dict(data)
+    url = data.get("reference_url") or None
+    data["reference_url"] = url
+    return Activity.objects.create(
+        created_by=teacher,
+        source_type=resolve_source_type(url),
+        status=Activity.Status.PENDING,
+        **data,
+    )
+
+
+def update_teacher_activity(*, activity, teacher, data):
+    """Only the owner, only while DRAFT or PENDING. Status is left unchanged."""
+    if not can_teacher_edit(activity, teacher):
+        raise PermissionDenied("This activity can no longer be edited.")
+    data = dict(data)
+    url = data.get("reference_url") or None
+    data["reference_url"] = url
+    for field, value in data.items():
+        setattr(activity, field, value)
+    activity.source_type = resolve_source_type(url)
+    activity.save()
+    return activity
+
+
+def get_activities_usable_by_teacher(teacher):
+    """
+    Activities a teacher may assign: all APPROVED, plus their own PENDING ones.
+    Other teachers' PENDING activities are excluded until the admin approves.
+    (For assignments/ and the library to import.)
+    """
+    return Activity.objects.filter(
+        Q(status=Activity.Status.APPROVED)
+        | Q(created_by=teacher, status=Activity.Status.PENDING)
+    )

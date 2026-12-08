@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4" style="max-width: 600px;">
+  <h1 class="h5 mb-3">Delete assignment</h1>
+  <p>
+    Remove <strong>{{ object.activity.title }}</strong> from
+    <strong>{{ object.child.full_name }}</strong> on {{ object.date }}?
+  </p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a class="btn btn-outline-secondary" href="{% url 'assignments:child_day' object.child.pk %}?date={{ object.date|date:'Y-m-d' }}">Cancel</a>
+  </form>
+</div>
+{% endblock %}

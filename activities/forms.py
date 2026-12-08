@@ -49,3 +49,42 @@ class ActivityFilterForm(forms.Form):
         )
         self.fields["category"].widget.attrs["class"] = "form-select"
         self.fields["age_group"].widget.attrs["class"] = "form-select"
+
+
+class TeacherActivityForm(forms.ModelForm):
+    category = forms.ModelChoiceField(
+        queryset=ActivityCategory.objects.order_by("name"),
+        empty_label="Select a category",
+    )
+
+    class Meta:
+        model = Activity
+        fields = [
+            "title",
+            "description",
+            "instructions",
+            "materials",
+            "objective",
+            "category",
+            "age_group",
+            "difficulty",
+            "est_minutes",
+            "reference_url",
+        ]
+        widgets = {
+            "description": forms.Textarea(attrs={"rows": 3}),
+            "instructions": forms.Textarea(attrs={"rows": 4}),
+            "materials": forms.Textarea(attrs={"rows": 2}),
+            "objective": forms.Textarea(attrs={"rows": 2}),
+        }
+        help_texts = {
+            "reference_url": "Optional. If you paste a link, the activity is marked as Internet-sourced.",
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["reference_url"].required = False
+        self.fields["materials"].required = False
+        for name, field in self.fields.items():
+            css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+            field.widget.attrs["class"] = css
