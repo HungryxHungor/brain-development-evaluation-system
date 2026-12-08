@@ -7,7 +7,10 @@ from django.views.generic import FormView, RedirectView, TemplateView
 from .forms import ApprovedAuthenticationForm, RegistrationForm
 from .permissions import TeacherRequiredMixin
 from .services import get_dashboard_url_name
-
+from .forms import ProfileForm
+from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.views.generic import UpdateView
 
 class HomeRedirectView(RedirectView):
     permanent = False
@@ -59,3 +62,16 @@ class PendingApprovalView(TemplateView):
 class TeacherDashboardView(TeacherRequiredMixin, TemplateView):
     template_name = "accounts/placeholder_dashboard.html"
     extra_context = {"dashboard_title": "Teacher dashboard"}
+
+
+class ProfileEditView(LoginRequiredMixin, UpdateView):
+    form_class = ProfileForm
+    template_name = "accounts/profile_edit.html"
+    success_url = reverse_lazy("accounts:profile")
+
+    def get_object(self, queryset=None):
+        return self.request.user  # users can only ever edit themselves
+
+    def form_valid(self, form):
+        messages.success(self.request, "Profile updated.")
+        return super().form_valid(form)

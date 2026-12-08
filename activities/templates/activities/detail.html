@@ -28,8 +28,7 @@
 
   <div class="d-flex gap-2 mt-4">
     {% if user.role == "TEACHER" and activity.status == "APPROVED" %}
-      {# TODO next task: {% url 'assignments:assign' %}?activity={{ activity.pk }} #}
-      <a class="btn btn-primary" href="#" data-activity-id="{{ activity.pk }}">Assign</a>
+      <a class="btn btn-primary" href="{% url 'assignments:assign' %}?activity={{ activity.pk }}">Assign</a>
     {% endif %}
     {% if user.role == "ADMIN" and activity.source_type == "LIBRARY" %}
       <a class="btn btn-outline-secondary" href="{% url 'activities:edit' activity.pk %}">Edit</a>

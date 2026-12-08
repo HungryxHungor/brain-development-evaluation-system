@@ -57,3 +57,13 @@ class ApprovedAuthenticationForm(AuthenticationForm):
         message = get_login_block_message(user)
         if message:
             raise forms.ValidationError(message, code="not_approved")
+
+
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        model = User
+        fields = ["full_name", "email"]  # role, username and approval_status are never editable here
+        widgets = {
+            "full_name": forms.TextInput(attrs={"class": "form-control"}),
+            "email": forms.EmailInput(attrs={"class": "form-control"}),
+        }

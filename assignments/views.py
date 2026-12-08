@@ -1,7 +1,8 @@
 from django.shortcuts import render
 
 from datetime import date as date_cls
-
+from .forms import AssignmentForm, ClassroomAssignmentForm
+from .services import assign_activities_to_classroom
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect
@@ -110,4 +111,42 @@ class AssignmentDeleteView(TeacherRequiredMixin, DeleteView):
         else:
             messages.success(self.request, "Assignment deleted.")
         return redirect(_child_day_url(child, date))
-# Create your views here.
+
+class ClassroomAssignmentCreateView(TeacherRequiredMixin, FormView):
+    template_name = "assignments/assign_classroom_form.html"
+    form_class = ClassroomAssignmentForm
+
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs["teacher"] = self.request.user
+        return kwargs
+
+    def get_initial(self):
+        initial = {"date": _parse_date(self.request.GET.get("date"))}
+        room_id = _to_int(self.request.GET.get("classroom"))
+        activity_id = _to_int(self.request.GET.get("activity"))
+        if room_id:
+            initial["classroom"] = room_id
+        if activity_id:
+            initial["activities"] = [activity_id]
+        return initial
+
+    def form_valid(self, form):
+        try:
+            result = assign_activities_to_classroom(
+                form.cleaned_data["classroom"],
+                form.cleaned_data["activities"],
+                form.cleaned_data["date"],
+                self.request.user,
+            )
+        except ValidationError as exc:
+            form.add_error(None, exc)
+            return self.form_invalid(form)
+        if result["assigned"]:
+            messages.success(
+                self.request, f"Activities assigned to {len(result['assigned'])} child(ren)."
+            )
+        for child, reason in result["skipped"]:
+            messages.warning(self.request, f"Skipped {child.full_name}: {reason}")
+        return redirect("children:child_list")
+

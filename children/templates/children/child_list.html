@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Children</h1>
+<div class="d-flex gap-2">
+  {% if user.role == "TEACHER" %}
+    <a href="{% url 'assignments:assign_classroom' %}" class="btn btn-outline-primary">Assign to classroom</a>
+  {% endif %}
   <a href="{% url 'children:child_create' %}" class="btn btn-primary">Add child</a>
 </div>
 <table class="table table-striped align-middle">
@@ -16,7 +18,13 @@
       <td>{{ child.classroom.name }}</td>
       <td>{{ child.classroom.age_group }} years</td>
       <td>{% if child.parent %}{{ child.parent.full_name|default:child.parent.username }}{% else %}<span class="text-muted">Not linked</span>{% endif %}</td>
-      <td class="text-end"><a class="btn btn-sm btn-outline-secondary" href="{% url 'children:child_update' child.pk %}">Edit</a></td>
+      <td class="text-end text-nowrap">
+        {% if user.role == "TEACHER" %}
+          <a class="btn btn-sm btn-primary" href="{% url 'assignments:assign' %}?child={{ child.pk }}">Assign</a>
+          <a class="btn btn-sm btn-outline-primary" href="{% url 'assignments:child_day' child.pk %}">Assignments</a>
+        {% endif %}
+        <a class="btn btn-sm btn-outline-secondary" href="{% url 'children:child_update' child.pk %}">Edit</a>
+      </td>
     </tr>
   {% empty %}
     <tr><td colspan="6" class="text-muted">No children yet.</td></tr>

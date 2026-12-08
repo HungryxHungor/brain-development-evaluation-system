@@ -1,6 +1,6 @@
 from django import forms
 from django.utils import timezone
-
+from .services import activities_for_teacher, children_for_teacher, classrooms_for_teacher
 from .services import activities_for_teacher, children_for_teacher
 
 
@@ -41,6 +41,46 @@ class AssignmentForm(forms.Form):
                 self.initial.pop("child", None)
             else:
                 activity_qs = activity_qs.filter(age_group=child.classroom.age_group)
+
+            ids = self.initial.get("activities") or []
+            self.initial["activities"] = list(
+                activity_qs.filter(pk__in=ids).values_list("pk", flat=True)
+            )
+
+        self.fields["activities"].queryset = activity_qs
+
+
+class ClassroomAssignmentForm(forms.Form):
+    classroom = forms.ModelChoiceField(
+        queryset=None,
+        empty_label="Select a classroom",
+        widget=forms.Select(attrs={"class": "form-select"}),
+    )
+    date = forms.DateField(
+        initial=timezone.localdate,
+        widget=forms.DateInput(attrs={"type": "date", "class": "form-control"}, format="%Y-%m-%d"),
+    )
+    activities = ActivityMultipleChoiceField(
+        queryset=None,
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "form-check-input"}),
+        help_text="Choose 2 to 3 activities. Children who already have too many for the day are skipped.",
+    )
+
+    def __init__(self, *args, teacher, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.teacher = teacher
+        self.fields["classroom"].queryset = classrooms_for_teacher(teacher)
+        activity_qs = activities_for_teacher(teacher)
+
+        if not self.is_bound:
+            room = None
+            room_id = self.initial.get("classroom")
+            if room_id:
+                room = self.fields["classroom"].queryset.filter(pk=room_id).first()
+            if room is None:
+                self.initial.pop("classroom", None)
+            else:
+                activity_qs = activity_qs.filter(age_group=room.age_group)
 
             ids = self.initial.get("activities") or []
             self.initial["activities"] = list(
