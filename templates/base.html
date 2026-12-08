@@ -29,7 +29,8 @@
             {% elif user.role == "TEACHER" %}
             <li class="nav-item"><a class="nav-link" href="{% url 'children:child_list' %}">Children</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'children:classroom_list' %}">Classrooms</a></li>
-            <li class="nav-item"><a class="nav-link" href="{% url 'activities:list' %}">Activity library</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'activities:my_list' %}">My activities</a></li>
+            <li class="nav-item"><a class="nav-link" href="{% url 'assignments:assign' %}">Assign activities</a></li>
             <li class="nav-item"><a class="nav-link" href="{% url 'accounts:teacher_dashboard' %}">Teacher dashboard</a></li>
             {# Member B/C: add assignments, evaluations links here #}
             

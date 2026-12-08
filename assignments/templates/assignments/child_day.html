@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h1 class="h4 mb-0">{{ child.full_name }}</h1>
+      <div class="text-muted">Assignments for {{ date }} &middot; Age group {{ child.classroom.age_group }}</div>
+    </div>
+    {% if can_add_more %}
+      <a class="btn btn-primary" href="{% url 'assignments:assign' %}?child={{ child.pk }}&date={{ date|date:'Y-m-d' }}">Add activities</a>
+    {% endif %}
+  </div>
+
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-auto"><input type="date" name="date" value="{{ date|date:'Y-m-d' }}" class="form-control"></div>
+    <div class="col-auto"><button class="btn btn-outline-secondary" type="submit">Go</button></div>
+  </form>
+
+  {% if assignments %}
+    <table class="table align-middle">
+      <thead><tr><th>Activity</th><th>Category</th><th>Minutes</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      {% for a in assignments %}
+        <tr>
+          <td>{{ a.activity.title }}</td>
+          <td>{{ a.activity.category.name }}</td>
+          <td>{{ a.activity.est_minutes }}</td>
+          <td>
+            {% if a.pk in evaluated_ids %}<span class="badge bg-success">Evaluated</span>
+            {% else %}<span class="badge bg-secondary">Not evaluated</span>{% endif %}
+          </td>
+          <td class="text-end">
+            {% if a.pk not in evaluated_ids %}
+              <a class="btn btn-sm btn-outline-danger" href="{% url 'assignments:delete' a.pk %}">Delete</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <div class="text-muted small">{{ assignments|length }} of {{ max_per_day }} assigned.</div>
+  {% else %}
+    <p class="text-muted">No activities assigned for this date.</p>
+  {% endif %}
+</div>
+{% endblock %}
