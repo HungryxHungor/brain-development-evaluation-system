@@ -5,6 +5,7 @@ from django.utils.functional import cached_property
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views import View
 from django.views.generic import DetailView, FormView, ListView, TemplateView
+from datetime import date
 
 from accounts import services as account_services
 from accounts.models import ApprovalStatus, Role, User
@@ -15,6 +16,10 @@ from activities.models import Activity, ActivityCategory
 from . import services
 from .forms import CategoryForm, UserEditForm
 from .services import ContentActionError
+from .forms import DateRangeForm
+from django.views.generic import TemplateView
+from django.shortcuts import redirect
+from django.http import HttpResponse
 
 
 class DashboardHomeView(AdminRequiredMixin, TemplateView):
@@ -327,3 +332,37 @@ class ActivityRestoreView(ActivityActionView):
     def perform(self, request, target):
         services.restore_activity(request.user, target)
         messages.success(request, f'"{target.title}" was restored and approved.')
+
+
+def _parse_range(params):
+    form = DateRangeForm(params or None)
+    if form.is_bound and form.is_valid():
+        return form, form.cleaned_data["date_from"], form.cleaned_data["date_to"]
+    return form, None, None
+
+
+class StatisticsView(AdminRequiredMixin, TemplateView):
+    template_name = "dashboard_admin/statistics.html"
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form, date_from, date_to = _parse_range(self.request.GET)
+        context.update(services.build_statistics(date_from, date_to))
+        context["form"] = form
+        context["export_query"] = self.request.GET.urlencode() if form.is_valid() else ""
+        context["disclaimer"] = services.DISCLAIMER
+        return context
+
+
+class StatisticsExportView(AdminRequiredMixin, View):
+    def get(self, request, *args, **kwargs):
+        form, date_from, date_to = _parse_range(request.GET)
+        if form.is_bound and not form.is_valid():
+            return redirect("dashboard_admin:statistics")
+        response = HttpResponse(content_type="text/csv; charset=utf-8")
+        response["Content-Disposition"] = (
+            f'attachment; filename="platform_statistics_{date.today().isoformat()}.csv"'
+        )
+        response.write("\ufeff")  # BOM so Excel reads UTF-8 names correctly
+        services.write_stats_csv(response, date_from, date_to)
+        return response

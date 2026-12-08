@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Platform statistics{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Platform usage statistics</h1>
+  <a class="btn btn-outline-secondary btn-sm"
+     href="{% url 'dashboard_admin:statistics_export' %}{% if export_query %}?{{ export_query }}{% endif %}">
+    Export CSV
+  </a>
+</div>
+
+<form method="get" class="card card-body mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-sm-4 col-md-3">
+      <label class="form-label" for="{{ form.date_from.id_for_label }}">{{ form.date_from.label }}</label>
+      {{ form.date_from }}
+    </div>
+    <div class="col-sm-4 col-md-3">
+      <label class="form-label" for="{{ form.date_to.id_for_label }}">{{ form.date_to.label }}</label>
+      {{ form.date_to }}
+    </div>
+    <div class="col-sm-4 col-md-6">
+      <button type="submit" class="btn btn-primary">Apply</button>
+      <a href="{% url 'dashboard_admin:statistics' %}" class="btn btn-link">Reset</a>
+    </div>
+  </div>
+  {% if form.non_field_errors %}
+    <div class="text-danger small mt-2">{{ form.non_field_errors|join:" " }}</div>
+  {% endif %}
+  {% for field in form %}{% for error in field.errors %}
+    <div class="text-danger small mt-2">{{ field.label }}: {{ error }}</div>
+  {% endfor %}{% endfor %}
+  <div class="form-text mt-2">
+    The date range applies to assignments, evaluations, charts, tables and registrations.
+    User, child, classroom and activity totals are always all-time.
+  </div>
+</form>
+
+<div class="row row-cols-2 row-cols-md-3 row-cols-xl-6 g-3 mb-4">
+  <div class="col"><div class="card text-center h-100"><div class="card-body">
+    <div class="text-muted small">Users</div><div class="fs-3">{{ users.total }}</div></div></div></div>
+  <div class="col"><div class="card text-center h-100"><div class="card-body">
+    <div class="text-muted small">Children</div><div class="fs-3">{{ summary.children_total }}</div></div></div></div>
+  <div class="col"><div class="card text-center h-100"><div class="card-body">
+    <div class="text-muted small">Classrooms</div><div class="fs-3">{{ summary.classrooms_total }}</div></div></div></div>
+  <div class="col"><div class="card text-center h-100"><div class="card-body">
+    <div class="text-muted small">Assignments</div><div class="fs-3">{{ summary.assignments_total }}</div></div></div></div>
+  <div class="col"><div class="card text-center h-100"><div class="card-body">
+    <div class="text-muted small">Evaluations</div><div class="fs-3">{{ summary.evaluations_total }}</div></div></div></div>
+  <div class="col"><div class="card text-center h-100"><div class="card-body">
+    <div class="text-muted small">Avg score / completion</div>
+    <div class="fs-3">{{ summary.avg_score }}</div>
+    <div class="small text-muted">{{ summary.completion_rate }}% evaluated</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Users by role and approval status</div>
+      <div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>Role</th>{% for s in users.statuses %}<th>{{ s }}</th>{% endfor %}<th>Total</th></tr></thead>
+        <tbody>
+          {% for row in users.rows %}
+          <tr><th scope="row">{{ row.label }}</th>{% for c in row.cells %}<td>{{ c }}</td>{% endfor %}<td>{{ row.total }}</td></tr>
+          {% endfor %}
+          <tr class="table-light fw-semibold"><th scope="row">{{ users.total_row.label }}</th>
+            {% for c in users.total_row.cells %}<td>{{ c }}</td>{% endfor %}<td>{{ users.total_row.total }}</td></tr>
+        </tbody></table></div></div>
+  </div>
+  <div class="col-lg-3">
+    <div class="card h-100"><div class="card-header">Activities by source ({{ summary.activities_total }})</div>
+      <ul class="list-group list-group-flush">
+        {% for row in summary.activities_by_source %}
+        <li class="list-group-item d-flex justify-content-between">{{ row.label }}<span>{{ row.count }}</span></li>
+        {% endfor %}
+      </ul></div>
+  </div>
+  <div class="col-lg-3">
+    <div class="card h-100"><div class="card-header">Activities by status</div>
+      <ul class="list-group list-group-flush">
+        {% for row in summary.activities_by_status %}
+        <li class="list-group-item d-flex justify-content-between">{{ row.label }}<span>{{ row.count }}</span></li>
+        {% endfor %}
+      </ul></div>
+  </div>
+</div>
+
+{{ chart_data|json_script:"stats-chart-data" }}
+<div class="row g-3 mb-4">
+  <div class="col-lg-6"><div class="card"><div class="card-header">Assignments and evaluations per day</div>
+    <div class="card-body"><canvas id="chart-daily" height="220"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">New registrations per week</div>
+    <div class="card-body"><canvas id="chart-registrations" height="220"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Activities per category</div>
+    <div class="card-body"><canvas id="chart-category-counts" height="220"></canvas></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Average score per category (0–10)</div>
+    <div class="card-body"><canvas id="chart-category-scores" height="220"></canvas></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Top 5 most assigned activities</div>
+      <div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>Activity</th><th>Category</th><th>Age</th><th>Status</th><th>Assigned</th></tr></thead>
+        <tbody>
+          {% for a in top_activities %}
+          <tr><td>{{ a.title }}</td><td>{{ a.category }}</td><td>{{ a.age_group }}</td><td>{{ a.status }}</td><td>{{ a.count }}</td></tr>
+          {% empty %}<tr><td colspan="5" class="text-muted">No assignments yet.</td></tr>{% endfor %}
+        </tbody></table></div></div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header">Evaluations submitted per teacher</div>
+      <div class="table-responsive"><table class="table table-sm mb-0">
+        <thead><tr><th>Teacher</th><th>Evaluations</th><th>Average score</th></tr></thead>
+        <tbody>
+          {% for t in teacher_rows %}
+          <tr><td>{{ t.name }}</td><td>{{ t.count }}</td><td>{{ t.avg_score }}</td></tr>
+          {% empty %}<tr><td colspan="3" class="text-muted">No teachers yet.</td></tr>{% endfor %}
+        </tbody></table></div></div>
+  </div>
+</div>
+
+<p class="text-muted small">{{ disclaimer }}</p>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="{% static 'js/admin_statistics.js' %}"></script>
+{% endblock %}

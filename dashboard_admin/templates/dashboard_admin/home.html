@@ -35,7 +35,14 @@
     <div class="card shadow-sm h-100"><div class="card-body">
       <div class="text-muted small">Pending activities</div>
       <div class="display-6">{{ counts.pending_activities }}</div>
-            <a href="{% url 'dashboard_admin:moderation_queue' %}" class="stretched-link small">Open moderation queue</a>
+      <a href="{% url 'dashboard_admin:moderation_queue' %}" class="stretched-link small">Open moderation queue</a>
+    </div></div>
+  </div>
+  <div class="col-sm-6 col-lg-4">
+    <div class="card shadow-sm h-100"><div class="card-body">
+      <div class="text-muted small">Platform statistics</div>
+      <div class="small text-muted mb-2">Usage totals, charts, per-teacher evaluations and CSV export</div>
+      <a href="{% url 'dashboard_admin:statistics' %}" class="stretched-link small">Open statistics</a>
     </div></div>
   </div>
 </div>

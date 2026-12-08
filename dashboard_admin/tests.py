@@ -1,4 +1,6 @@
 from datetime import date
+from datetime import timedelta
+from django.utils import timezone
 
 from django.core.exceptions import PermissionDenied
 from django.test import Client, TestCase
@@ -9,6 +11,12 @@ from accounts.models import ApprovalStatus, Role, User
 from accounts.services import UserActionError
 from activities.models import Activity, ActivityCategory
 from children.models import Child, Classroom
+from assignments.models import DailyAssignment
+from evaluations.models import Evaluation
+
+from . import services
+from .forms import DateRangeForm
+
 
 PASSWORD = "Testpass#2026"
 
@@ -506,3 +514,270 @@ class UserEditTests(AdminTestBase):
         self.pending_parent.refresh_from_db()
         self.assertEqual(self.pending_parent.approval_status, ApprovalStatus.APPROVED)
         self.assertContains(response, "link this parent")
+
+
+
+class StatsDataMixin:
+    def create_data(self):
+        self.today = timezone.localdate()
+        mk = User.objects.create_user
+        self.admin = User.objects.create_superuser("admin", "a@example.com", "pw12345!")
+        self.t1 = mk("t1", password="pw12345!", role=Role.TEACHER, full_name="Teacher One",
+                     approval_status=ApprovalStatus.APPROVED)
+        self.t2 = mk("t2", password="pw12345!", role=Role.TEACHER, full_name="Teacher Two",
+                     approval_status=ApprovalStatus.PENDING)
+        self.p1 = mk("p1", password="pw12345!", role=Role.PARENT,
+                     approval_status=ApprovalStatus.APPROVED)
+        self.p2 = mk("p2", password="pw12345!", role=Role.PARENT,
+                     approval_status=ApprovalStatus.REJECTED)
+
+        self.room = Classroom.objects.create(name="Sun", age_group=4, teacher=self.t1)
+        self.c1 = Child.objects.create(full_name="Child 1", date_of_birth="2021-01-01",
+                                       classroom=self.room, parent=self.p1)
+        self.c2 = Child.objects.create(full_name="Child 2", date_of_birth="2021-02-01",
+                                       classroom=self.room)
+
+        self.motor = ActivityCategory.objects.create(name="Motor")
+        self.lang = ActivityCategory.objects.create(name="Language")
+
+        def activity(title, cat, source, status):
+            return Activity.objects.create(
+                title=title, description="d", instructions="i", objective="o", category=cat,
+                age_group=4, est_minutes=10, source_type=source, status=status, created_by=self.t1,
+            )
+
+        self.a1 = activity("Alpha", self.motor, Activity.SourceType.LIBRARY, Activity.Status.APPROVED)
+        self.a2 = activity("Beta", self.lang, Activity.SourceType.TEACHER, Activity.Status.PENDING)
+        self.a3 = activity("Gamma", self.motor, Activity.SourceType.INTERNET, Activity.Status.DRAFT)
+
+        def assign(child, act, day):
+            return DailyAssignment.objects.create(child=child, activity=act, date=day, assigned_by=self.t1)
+
+        self.as1 = assign(self.c1, self.a1, self.today)
+        self.as2 = assign(self.c2, self.a1, self.today)
+        self.as3 = assign(self.c1, self.a2, self.today)
+        self.as4 = assign(self.c2, self.a2, self.today - timedelta(days=1))
+
+        def evaluate(assignment, score):
+            return Evaluation.objects.create(
+                assignment=assignment, score=score, time_taken_sec=120,
+                completion_status=Evaluation.CompletionStatus.COMPLETED,
+            )
+
+        self.ev1 = evaluate(self.as1, 8)
+        self.ev2 = evaluate(self.as2, 6)
+        self._assign, self._evaluate = assign, evaluate
+
+    def add_old_data(self):
+        """One assignment + evaluation 40 days ago (outside a 'last 5 days' range)."""
+        old = self._assign(self.c1, self.a3, self.today - timedelta(days=40))
+        ev = self._evaluate(old, 10)
+        Evaluation.objects.filter(pk=ev.pk).update(evaluated_at=timezone.now() - timedelta(days=40))
+
+
+class EmptyServiceTests(TestCase):
+    def test_summary_is_all_zeros(self):
+        s = services.get_summary()
+        self.assertEqual(s["children_total"], 0)
+        self.assertEqual(s["classrooms_total"], 0)
+        self.assertEqual(s["assignments_total"], 0)
+        self.assertEqual(s["evaluations_total"], 0)
+        self.assertEqual(s["avg_score"], 0.0)
+        self.assertEqual(s["completion_rate"], 0.0)
+        self.assertTrue(all(r["count"] == 0 for r in s["activities_by_source"]))
+        self.assertTrue(all(r["count"] == 0 for r in s["activities_by_status"]))
+
+    def test_user_stats_empty(self):
+        u = services.get_user_stats()
+        self.assertEqual(u["total"], 0)
+        self.assertEqual(len(u["rows"]), 3)
+
+    def test_lists_are_empty(self):
+        self.assertEqual(services.get_top_activities(), [])
+        self.assertEqual(services.get_evaluations_per_teacher(), [])
+        self.assertEqual(services.get_activities_per_category(), {"labels": [], "values": []})
+        self.assertEqual(services.get_avg_score_per_category(), {"labels": [], "values": []})
+
+    def test_series_have_fixed_length_and_zeros(self):
+        daily = services.get_daily_activity()
+        self.assertEqual(len(daily["labels"]), 30)
+        self.assertEqual(sum(daily["assignments"]) + sum(daily["evaluations"]), 0)
+        reg = services.get_weekly_registrations()
+        self.assertEqual(len(reg["labels"]), 8)
+        self.assertEqual(sum(reg["values"]), 0)
+
+    def test_csv_export_empty(self):
+        import io
+        buf = io.StringIO()
+        services.write_stats_csv(buf)
+        self.assertIn("Evaluations per teacher", buf.getvalue())
+
+
+class PopulatedServiceTests(StatsDataMixin, TestCase):
+    def setUp(self):
+        self.create_data()
+
+    def test_user_matrix(self):
+        u = services.get_user_stats()
+        rows = {r["label"]: r for r in u["rows"]}
+        self.assertEqual(u["total"], 5)
+        self.assertEqual(rows["Admin"]["cells"], [0, 1, 0])      # Pending, Approved, Rejected
+        self.assertEqual(rows["Teacher"]["cells"], [1, 1, 0])
+        self.assertEqual(rows["Parent"]["cells"], [0, 1, 1])
+        self.assertEqual(rows["Teacher"]["total"], 2)
+
+    def test_summary(self):
+        s = services.get_summary()
+        self.assertEqual(s["children_total"], 2)
+        self.assertEqual(s["classrooms_total"], 1)
+        self.assertEqual(s["activities_total"], 3)
+        self.assertEqual(s["assignments_total"], 4)
+        self.assertEqual(s["evaluations_total"], 2)
+        self.assertEqual(s["avg_score"], 7.0)
+        self.assertEqual(s["completion_rate"], 50.0)
+        by_source = {r["value"]: r["count"] for r in s["activities_by_source"]}
+        by_status = {r["value"]: r["count"] for r in s["activities_by_status"]}
+        self.assertEqual(by_source, {"LIBRARY": 1, "TEACHER": 1, "INTERNET": 1})
+        self.assertEqual(by_status, {"DRAFT": 1, "PENDING": 1, "APPROVED": 1, "REMOVED": 0})
+
+    def test_daily_activity(self):
+        d = services.get_daily_activity()
+        self.assertEqual(len(d["labels"]), 30)
+        self.assertEqual(d["labels"][-1], self.today.isoformat())
+        self.assertEqual(d["assignments"][-1], 3)
+        self.assertEqual(d["assignments"][-2], 1)
+        self.assertEqual(d["evaluations"][-1], 2)
+
+    def test_weekly_registrations_exclude_admins(self):
+        reg = services.get_weekly_registrations()
+        self.assertEqual(len(reg["labels"]), 8)
+        self.assertEqual(reg["values"][-1], 4)
+
+    def test_category_charts(self):
+        self.assertEqual(
+            services.get_activities_per_category(),
+            {"labels": ["Language", "Motor"], "values": [1, 2]},
+        )
+        self.assertEqual(
+            services.get_avg_score_per_category(),
+            {"labels": ["Motor"], "values": [7.0]},
+        )
+
+    def test_top_activities(self):
+        top = services.get_top_activities()
+        self.assertEqual([(a["title"], a["count"]) for a in top], [("Alpha", 2), ("Beta", 2)])
+
+    def test_top_activities_limit(self):
+        self.assertEqual(len(services.get_top_activities(limit=1)), 1)
+
+    def test_evaluations_per_teacher(self):
+        rows = {r["name"]: r for r in services.get_evaluations_per_teacher()}
+        self.assertEqual(rows["Teacher One"]["count"], 2)
+        self.assertEqual(rows["Teacher One"]["avg_score"], 7.0)
+        self.assertEqual(rows["Teacher Two"]["count"], 0)
+        self.assertEqual(rows["Teacher Two"]["avg_score"], 0.0)
+
+    def test_date_range_filter(self):
+        self.add_old_data()
+        all_time = services.get_summary()
+        self.assertEqual(all_time["assignments_total"], 5)
+        self.assertEqual(all_time["evaluations_total"], 3)
+
+        start = self.today - timedelta(days=5)
+        ranged = services.get_summary(start, self.today)
+        self.assertEqual(ranged["assignments_total"], 4)
+        self.assertEqual(ranged["evaluations_total"], 2)
+        self.assertEqual(ranged["avg_score"], 7.0)
+
+        teacher = {r["name"]: r for r in services.get_evaluations_per_teacher(start, self.today)}
+        self.assertEqual(teacher["Teacher One"]["count"], 2)
+        self.assertEqual(len(services.get_daily_activity(start, self.today)["labels"]), 6)
+
+    def test_csv_export_content(self):
+        import io
+        buf = io.StringIO()
+        services.write_stats_csv(buf)
+        text = buf.getvalue()
+        self.assertIn("Teacher One,2,7.0", text)
+        self.assertIn("Completion rate (%),50.0", text)
+
+    def test_csv_formula_injection_neutralised(self):
+        import io
+        self.t1.full_name = "=HYPERLINK(\"http://x\")"
+        self.t1.save()
+        buf = io.StringIO()
+        services.write_stats_csv(buf)
+        self.assertIn("'=HYPERLINK", buf.getvalue())
+
+
+class DateRangeFormTests(TestCase):
+    def test_empty_is_valid(self):
+        self.assertTrue(DateRangeForm({}).is_valid())
+
+    def test_from_after_to_is_invalid(self):
+        self.assertFalse(DateRangeForm({"date_from": "2026-02-01", "date_to": "2026-01-01"}).is_valid())
+
+
+class StatisticsViewAccessTests(StatsDataMixin, TestCase):
+    def setUp(self):
+        self.create_data()
+        for u in (self.t1, self.p1):
+            u.approval_status = ApprovalStatus.APPROVED
+            u.save()
+        self.urls = [
+            reverse("dashboard_admin:statistics"),
+            reverse("dashboard_admin:statistics_export"),
+        ]
+
+    def test_admin_allowed(self):
+        self.client.force_login(self.admin)
+        for url in self.urls:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_teacher_refused(self):
+        self.client.force_login(self.t1)
+        for url in self.urls:
+            self.assertIn(self.client.get(url).status_code, (302, 403), url)
+
+    def test_parent_refused(self):
+        self.client.force_login(self.p1)
+        for url in self.urls:
+            self.assertIn(self.client.get(url).status_code, (302, 403), url)
+
+    def test_anonymous_refused(self):
+        for url in self.urls:
+            response = self.client.get(url)
+            self.assertEqual(response.status_code, 302, url)
+            self.assertIn("login", response["Location"])
+
+    def test_page_renders_numbers_and_disclaimer(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(self.urls[0])
+        self.assertContains(response, "stats-chart-data")
+        self.assertContains(response, "is not a clinical or diagnostic assessment")
+        self.assertEqual(response.context["summary"]["assignments_total"], 4)
+
+    def test_page_with_date_range(self):
+        self.add_old_data()
+        self.client.force_login(self.admin)
+        start = (self.today - timedelta(days=5)).isoformat()
+        response = self.client.get(self.urls[0], {"date_from": start, "date_to": self.today.isoformat()})
+        self.assertEqual(response.context["summary"]["assignments_total"], 4)
+
+    def test_invalid_range_still_renders_unfiltered(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(self.urls[0], {"date_from": "2026-02-01", "date_to": "2026-01-01"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["summary"]["assignments_total"], 4)
+
+    def test_export_is_csv(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(self.urls[1])
+        self.assertTrue(response["Content-Type"].startswith("text/csv"))
+        self.assertIn("attachment", response["Content-Disposition"])
+        self.assertIn("Teacher One", response.content.decode("utf-8-sig"))
+
+    def test_export_invalid_range_redirects(self):
+        self.client.force_login(self.admin)
+        response = self.client.get(self.urls[1], {"date_from": "2026-02-01", "date_to": "2026-01-01"})
+        self.assertRedirects(response, reverse("dashboard_admin:statistics"))

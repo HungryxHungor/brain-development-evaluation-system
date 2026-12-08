@@ -27,4 +27,7 @@ urlpatterns = [
     path("activities/<int:pk>/reject/", views.ActivityRejectView.as_view(), name="activity_reject"),
     path("activities/<int:pk>/remove/", views.ActivityRemoveView.as_view(), name="activity_remove"),
     path("activities/<int:pk>/restore/", views.ActivityRestoreView.as_view(), name="activity_restore"),
+    #statistics
+    path("statistics/", views.StatisticsView.as_view(), name="statistics"),
+    path("statistics/export/", views.StatisticsExportView.as_view(), name="statistics_export"),
 ]
