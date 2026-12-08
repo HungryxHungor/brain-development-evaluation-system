@@ -44,7 +44,7 @@ class Activity(models.Model):
     source_type = models.CharField(max_length=10, choices=SourceType.choices, default=SourceType.LIBRARY)
     reference_url = models.URLField(null=True, blank=True)
     created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="created_activities"
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True, related_name="created_activities"
     )
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.DRAFT)
 
