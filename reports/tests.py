@@ -403,6 +403,78 @@ class ParentPortalTests(TestCase):
             response,
             "This report supports teacher observation and is not a clinical or diagnostic assessment.",
         )
+        self.assertContains(response, "Download PDF")
+        self.assertContains(
+            response,
+            f"start_date={self.today.isoformat()}&amp;end_date={self.today.isoformat()}",
+        )
+
+    def test_parent_can_download_progress_report_pdf_for_selected_period(self):
+        self.client.force_login(self.parent)
+
+        response = self.client.get(
+            reverse("reports:child_progress_pdf", args=[self.child.pk]),
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": self.today.isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertEqual(
+            response["Content-Disposition"],
+            f'attachment; filename="progress_parents-child_{self.today:%Y-%m-%d}.pdf"',
+        )
+        self.assertTrue(response.content.startswith(b"%PDF"))
+
+    def test_parent_can_download_progress_report_pdf_with_default_period(self):
+        self.client.force_login(self.parent)
+
+        response = self.client.get(
+            reverse("reports:child_progress_pdf", args=[self.child.pk])
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.content.startswith(b"%PDF"))
+
+    def test_progress_report_pdf_link_keeps_the_selected_period(self):
+        self.client.force_login(self.parent)
+
+        response = self.client.get(
+            reverse("reports:child_progress", args=[self.child.pk]),
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": self.today.isoformat(),
+            },
+        )
+
+        self.assertContains(
+            response,
+            f'start_date={self.today.isoformat()}&amp;end_date={self.today.isoformat()}',
+        )
+
+    def test_progress_pdf_rejects_an_invalid_date_range(self):
+        self.client.force_login(self.parent)
+
+        response = self.client.get(
+            reverse("reports:child_progress_pdf", args=[self.child.pk]),
+            {
+                "start_date": self.today.isoformat(),
+                "end_date": (self.today - timedelta(days=1)).isoformat(),
+            },
+        )
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_parent_cannot_download_another_parents_progress_pdf(self):
+        self.client.force_login(self.parent)
+
+        response = self.client.get(
+            reverse("reports:child_progress_pdf", args=[self.other_child.pk])
+        )
+
+        self.assertEqual(response.status_code, 404)
 
     def test_teacher_can_view_classroom_child_but_not_another_classroom(self):
         self.client.force_login(self.teacher)

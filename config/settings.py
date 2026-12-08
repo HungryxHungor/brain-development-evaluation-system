@@ -139,6 +139,8 @@ MESSAGE_TAGS = {message_constants.ERROR: "danger"}  # Bootstrap alert class
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+REPORT_SCHOOL_NAME = "Brain Development Evaluation System"
+
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "rest_framework.authentication.SessionAuthentication",
