@@ -1,88 +1,128 @@
 {% extends "base.html" %}
 {% block title %}Users{% endblock %}
+
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <h1 class="h3 mb-0">Users</h1>
-  <a href="{% url 'dashboard_admin:home' %}" class="btn btn-outline-secondary btn-sm">Back to dashboard</a>
+<div class="page-header d-flex justify-content-between align-items-end flex-wrap gap-3 mb-4">
+  <div>
+    <h1 class="mb-1">Users</h1>
+    <p class="lead text-muted mb-0">Manage approvals and roles for all platform accounts.</p>
+  </div>
+  <div>
+    <a href="{% url 'dashboard_admin:home' %}" class="btn btn-outline-secondary">
+      <i class="bi bi-arrow-left me-1"></i> Back to dashboard
+    </a>
+  </div>
 </div>
 
-<form method="get" class="row g-2 mb-3">
-  <div class="col-md-4">
-    <input type="text" name="q" value="{{ search }}" class="form-control"
-           placeholder="Search username or full name">
+<div class="card border-0">
+  <!-- Filter Bar -->
+  <div class="card-header bg-white border-bottom pt-4 pb-3 px-4">
+    <form method="get" class="row g-3 align-items-center">
+      <div class="col-md-4">
+        <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search username or full name">
+      </div>
+      <div class="col-md-3">
+        <select name="role" class="form-select">
+          <option value="">All roles</option>
+          {% for value, label in role_choices %}
+            <option value="{{ value }}" {% if value == role_filter %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="approval_status" class="form-select">
+          <option value="">All statuses</option>
+          {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if value == status_filter %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary w-100">Filter</button>
+        <a href="{% url 'dashboard_admin:user_list' %}" class="btn btn-outline-secondary w-100">Reset</a>
+      </div>
+    </form>
   </div>
-  <div class="col-md-3">
-    <select name="role" class="form-select">
-      <option value="">All roles</option>
-      {% for value, label in role_choices %}
-        <option value="{{ value }}" {% if value == role_filter %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  </div>
-  <div class="col-md-3">
-    <select name="approval_status" class="form-select">
-      <option value="">All statuses</option>
-      {% for value, label in status_choices %}
-        <option value="{{ value }}" {% if value == status_filter %}selected{% endif %}>{{ label }}</option>
-      {% endfor %}
-    </select>
-  </div>
-  <div class="col-md-2 d-flex gap-2">
-    <button type="submit" class="btn btn-primary">Filter</button>
-    <a href="{% url 'dashboard_admin:user_list' %}" class="btn btn-outline-secondary">Reset</a>
-  </div>
-</form>
 
-{% if managed_users %}
-<div class="table-responsive">
-  <table class="table table-striped align-middle bg-white">
-    <thead>
-      <tr>
-        <th>Full name</th><th>Username</th><th>Role</th><th>Approval</th>
-        <th>Active</th><th>Joined</th><th>Actions</th>
-      </tr>
-    </thead>
-    <tbody>
-    {% for account in managed_users %}
-      <tr>
-        <td>{{ account.full_name|default:"—" }}</td>
-        <td>{{ account.username }}</td>
-        <td>
-          {{ account.get_role_display }}
-          {% if account.role == "ADMIN" %}<span class="badge text-bg-dark">Protected</span>{% endif %}
-        </td>
-        <td>
-          <span class="badge {% if account.approval_status == 'APPROVED' %}text-bg-success{% elif account.approval_status == 'REJECTED' %}text-bg-danger{% else %}text-bg-warning{% endif %}">
-            {{ account.get_approval_status_display }}
-          </span>
-        </td>
-        <td>{% if account.is_active %}Yes{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
-        <td class="text-nowrap">{{ account.date_joined|date:"Y-m-d" }}</td>
-        <td>
-          <div class="d-flex flex-wrap gap-1">
-            <a href="{% url 'dashboard_admin:user_edit' account.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
-            {% if account.approval_status != "APPROVED" %}
-              {% include "dashboard_admin/_action_button.html" with url_name="dashboard_admin:user_approve" label="Approve" btn_class="btn-success" %}
+  <!-- Table -->
+  {% if managed_users %}
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead>
+        <tr>
+          <th>Full Name</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Approval</th>
+          <th>Active</th>
+          <th>Joined</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+      {% for account in managed_users %}
+        <tr>
+          <td class="fw-bold text-dark">{{ account.full_name|default:"—" }}</td>
+          <td class="text-muted">{{ account.username }}</td>
+          <td>
+            {% if account.role == "ADMIN" %}
+              <span class="badge soft-dark">Admin <i class="bi bi-shield-lock-fill ms-1"></i></span>
+            {% elif account.role == "TEACHER" %}
+              <span class="badge soft-primary">Teacher</span>
+            {% else %}
+              <span class="badge soft-mint">Parent</span>
             {% endif %}
-            {% if account.role != "ADMIN" %}
-              {% if account.approval_status != "REJECTED" %}
-                {% include "dashboard_admin/_action_button.html" with url_name="dashboard_admin:user_reject" label="Reject" btn_class="btn-outline-danger" confirm_text="Reject this account?" %}
+          </td>
+          <td>
+            {% if account.approval_status == 'APPROVED' %}
+              <span class="badge soft-mint"><i class="bi bi-check-circle-fill me-1"></i>Approved</span>
+            {% elif account.approval_status == 'REJECTED' %}
+              <span class="badge soft-coral"><i class="bi bi-x-circle-fill me-1"></i>Rejected</span>
+            {% else %}
+              <span class="badge soft-yellow"><i class="bi bi-hourglass-split me-1"></i>Pending</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if account.is_active %}
+              <span class="text-success small fw-bold"><i class="bi bi-circle-fill me-1" style="font-size: 8px;"></i>Active</span>
+            {% else %}
+              <span class="text-muted small fw-bold"><i class="bi bi-circle-fill me-1" style="font-size: 8px;"></i>Inactive</span>
+            {% endif %}
+          </td>
+          <td class="text-muted small text-nowrap">{{ account.date_joined|date:"Y-m-d" }}</td>
+          <td>
+            <div class="table-actions">
+              <a href="{% url 'dashboard_admin:user_edit' account.pk %}" class="btn btn-outline-secondary">Edit</a>
+              
+              {% if account.approval_status != "APPROVED" %}
+                {% include "dashboard_admin/_action_button.html" with url_name="dashboard_admin:user_approve" label="Approve" btn_class="btn-primary" %}
               {% endif %}
-              {% if account.is_active %}
-                {% include "dashboard_admin/_action_button.html" with url_name="dashboard_admin:user_deactivate" label="Deactivate" btn_class="btn-outline-warning" confirm_text="Deactivate this account?" %}
+              
+              {% if account.role != "ADMIN" %}
+                {% if account.approval_status != "REJECTED" %}
+                  {% include "dashboard_admin/_action_button.html" with url_name="dashboard_admin:user_reject" label="Reject" btn_class="btn-outline-danger text-danger" confirm_text="Reject this account?" %}
+                {% endif %}
+                {% if account.is_active %}
+                  {% include "dashboard_admin/_action_button.html" with url_name="dashboard_admin:user_deactivate" label="Deactivate" btn_class="btn-outline-warning text-warning" confirm_text="Deactivate this account?" %}
+                {% endif %}
               {% endif %}
-            {% endif %}
-            {% if not account.is_active %}
-              {% include "dashboard_admin/_action_button.html" with url_name="dashboard_admin:user_reactivate" label="Reactivate" btn_class="btn-outline-success" %}
-            {% endif %}
-          </div>
-        </td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
+              
+              {% if not account.is_active %}
+                {% include "dashboard_admin/_action_button.html" with url_name="dashboard_admin:user_reactivate" label="Reactivate" btn_class="btn-outline-primary" %}
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div class="empty-state py-5">
+      <div class="empty-icon">🔍</div>
+      <h5 class="text-dark fw-bold mb-2">No users found</h5>
+      <p class="text-muted mb-0">No users match the current filters.</p>
+    </div>
+  {% endif %}
 </div>
-{% else %}
-  <div class="alert alert-secondary">No users match the current filters.</div>
-{% endif %}
 {% endblock %}

@@ -1,7 +1,86 @@
-{% extends "base.html" %}
-{% block title %}{{ dashboard_title }}{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Teacher Dashboard{% endblock %}
+
 {% block content %}
-<h1 class="h3">{{ dashboard_title }}</h1>
-<p class="text-muted">Placeholder page. Logged in as {{ user.full_name|default:user.username }}
-  ({{ user.get_role_display }}).</p>
+<div class="page-header d-flex justify-content-between align-items-end flex-wrap gap-3">
+  <div>
+    <h1>Welcome, {{ user.full_name|default:user.username }}</h1>
+    <p class="lead">Here is what is happening in your classroom today.</p>
+  </div>
+  <div>
+    <a href="{% url 'evaluations:today' %}" class="btn btn-primary">View Today's Assignments</a>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <!-- Quick Stats -->
+  <div class="col-md-4">
+    <div class="card stat-tile mint">
+      <div class="stat-icon">🏫</div>
+      <div>
+        <div class="stat-value">1</div>
+        <div class="stat-label">My Classroom</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-tile coral">
+      <div class="stat-icon">👶</div>
+      <div>
+        <div class="stat-value">7</div>
+        <div class="stat-label">Enrolled Children</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card stat-tile violet">
+      <div class="stat-icon">📝</div>
+      <div>
+        <div class="stat-value">0</div>
+        <div class="stat-label">Pending Evaluations</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header">Recent Activity</div>
+      <div class="card-body p-0">
+        <div class="empty-state">
+          <div class="empty-icon">📋</div>
+          <h5 class="text-dark">No recent evaluations</h5>
+          <p class="mb-0">Once you start evaluating assignments, your recent activity will show up here.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="col-lg-4">
+    <div class="card accent-top h-100">
+      <div class="card-header">Shortcuts</div>
+      <div class="card-body d-flex flex-column gap-3">
+        <a href="{% url 'children:classroom_list' %}" class="text-decoration-none">
+          <div class="d-flex align-items-center gap-3 p-2 rounded-3 border hover-bg">
+            <div class="stat-icon" style="width:40px;height:40px;font-size:1.1rem;background:var(--bde-primary-soft);color:var(--bde-primary-dark);">🏫</div>
+            <div class="fw-bold text-dark">Manage Classrooms</div>
+          </div>
+        </a>
+        <a href="{% url 'children:child_list' %}" class="text-decoration-none">
+          <div class="d-flex align-items-center gap-3 p-2 rounded-3 border hover-bg">
+            <div class="stat-icon" style="width:40px;height:40px;font-size:1.1rem;background:var(--bde-coral-soft);color:var(--bde-coral);">👶</div>
+            <div class="fw-bold text-dark">Manage Children</div>
+          </div>
+        </a>
+        <a href="{% url 'activities:list' %}" class="text-decoration-none">
+          <div class="d-flex align-items-center gap-3 p-2 rounded-3 border hover-bg">
+            <div class="stat-icon" style="width:40px;height:40px;font-size:1.1rem;background:var(--bde-violet-soft);color:var(--bde-violet);">🧩</div>
+            <div class="fw-bold text-dark">Activity Library</div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
