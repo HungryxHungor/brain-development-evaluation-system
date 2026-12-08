@@ -13,13 +13,12 @@
 </div>
 
 <div class="row g-4 mb-4">
-  <!-- Quick Stats -->
   <div class="col-md-4">
     <div class="card stat-tile mint">
       <div class="stat-icon">🏫</div>
       <div>
-        <div class="stat-value">1</div>
-        <div class="stat-label">My Classroom</div>
+        <div class="stat-value">{{ classroom_count }}</div>
+        <div class="stat-label">My Classrooms</div>
       </div>
     </div>
   </div>
@@ -27,7 +26,7 @@
     <div class="card stat-tile coral">
       <div class="stat-icon">👶</div>
       <div>
-        <div class="stat-value">7</div>
+        <div class="stat-value">{{ child_count }}</div>
         <div class="stat-label">Enrolled Children</div>
       </div>
     </div>
@@ -36,7 +35,7 @@
     <div class="card stat-tile violet">
       <div class="stat-icon">📝</div>
       <div>
-        <div class="stat-value">0</div>
+        <div class="stat-value">{{ pending_evaluations }}</div>
         <div class="stat-label">Pending Evaluations</div>
       </div>
     </div>
@@ -48,15 +47,30 @@
     <div class="card h-100">
       <div class="card-header">Recent Activity</div>
       <div class="card-body p-0">
-        <div class="empty-state">
-          <div class="empty-icon">📋</div>
-          <h5 class="text-dark">No recent evaluations</h5>
-          <p class="mb-0">Once you start evaluating assignments, your recent activity will show up here.</p>
-        </div>
+        {% if recent_evaluations %}
+          <ul class="list-group list-group-flush">
+            {% for e in recent_evaluations %}
+              <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>
+                  <strong>{{ e.assignment.child.full_name }}</strong>
+                  <span class="text-muted">· {{ e.assignment.activity.title }}</span>
+                </span>
+                <span class="text-nowrap">{{ e.score }}/10
+                  <small class="text-muted ms-2">{{ e.evaluated_at|date:"M d" }}</small></span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon">📋</div>
+            <h5 class="text-dark">No recent evaluations</h5>
+            <p class="mb-0">Once you start evaluating assignments, your recent activity will show up here.</p>
+          </div>
+        {% endif %}
       </div>
     </div>
   </div>
-  
+
   <div class="col-lg-4">
     <div class="card accent-top h-100">
       <div class="card-header">Shortcuts</div>

@@ -1,0 +1,336 @@
+Creating test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+Found 269 test(s).
+Operations to perform:
+  Synchronize unmigrated apps: messages, rest_framework, staticfiles
+  Apply all migrations: accounts, activities, admin, assignments, auth, children, contenttypes, evaluations, sessions
+Synchronizing apps without migrations:
+  Creating tables...
+    Running deferred SQL...
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  Applying contenttypes.0002_remove_content_type_name... OK
+  Applying auth.0001_initial... OK
+  Applying auth.0002_alter_permission_name_max_length... OK
+  Applying auth.0003_alter_user_email_max_length... OK
+  Applying auth.0004_alter_user_username_opts... OK
+  Applying auth.0005_alter_user_last_login_null... OK
+  Applying auth.0006_require_contenttypes_0002... OK
+  Applying auth.0007_alter_validators_add_error_messages... OK
+  Applying auth.0008_alter_user_username_max_length... OK
+  Applying auth.0009_alter_user_last_name_max_length... OK
+  Applying auth.0010_alter_group_name_max_length... OK
+  Applying auth.0011_update_proxy_permissions... OK
+  Applying auth.0012_alter_user_first_name_max_length... OK
+  Applying accounts.0001_initial... OK
+  Applying activities.0001_initial... OK
+  Applying activities.0002_alter_activity_created_by... OK
+  Applying admin.0001_initial... OK
+  Applying admin.0002_logentry_remove_auto_add... OK
+  Applying admin.0003_logentry_add_action_flag_choices... OK
+  Applying children.0001_initial... OK
+  Applying assignments.0001_initial... OK
+  Applying evaluations.0001_initial... OK
+  Applying sessions.0001_initial...test_anonymous_redirected (accounts.tests.ProfileEditTests.test_anonymous_redirected) ... ok
+test_role_and_status_cannot_be_changed (accounts.tests.ProfileEditTests.test_role_and_status_cannot_be_changed) ... ok
+test_user_can_update_name_and_email (accounts.tests.ProfileEditTests.test_user_can_update_name_and_email) ... ok
+test_admin_cannot_edit_teacher_activity_via_library_edit (activities.tests.AdminActivityRuleTests.test_admin_cannot_edit_teacher_activity_via_library_edit) ... ok
+test_admin_create_forces_library_and_approved (activities.tests.AdminActivityRuleTests.test_admin_create_forces_library_and_approved) ... ok
+test_admin_edit_keeps_library_approved_and_creator (activities.tests.AdminActivityRuleTests.test_admin_edit_keeps_library_approved_and_creator) ... ok
+test_category_must_exist (activities.tests.AdminActivityRuleTests.test_category_must_exist) ... ok
+test_create_sets_pending_teacher_source (activities.tests.CreateActivityTests.test_create_sets_pending_teacher_source) ... ok
+test_create_with_url_sets_internet_source (activities.tests.CreateActivityTests.test_create_with_url_sets_internet_source) ... ok
+test_invalid_url_rejected (activities.tests.CreateActivityTests.test_invalid_url_rejected) ... ok
+test_posted_status_and_source_are_ignored (activities.tests.CreateActivityTests.test_posted_status_and_source_are_ignored) ... ok
+test_required_fields (activities.tests.CreateActivityTests.test_required_fields) ... ok
+test_cannot_edit_approved_or_removed (activities.tests.EditActivityTests.test_cannot_edit_approved_or_removed) ... ok
+test_cannot_edit_other_teachers_activity (activities.tests.EditActivityTests.test_cannot_edit_other_teachers_activity) ... ok
+test_edit_own_draft (activities.tests.EditActivityTests.test_edit_own_draft) ... ok
+test_edit_own_pending (activities.tests.EditActivityTests.test_edit_own_pending) ... ok
+test_edit_url_toggles_source_type (activities.tests.EditActivityTests.test_edit_url_toggles_source_type) ... ok
+test_edit_link_only_for_editable (activities.tests.MyActivitiesListTests.test_edit_link_only_for_editable) ... ok
+test_shows_only_own_activities_with_status (activities.tests.MyActivitiesListTests.test_shows_only_own_activities_with_status) ... ok
+test_anonymous_blocked (activities.tests.MyActivityRoleAccessTests.test_anonymous_blocked) ... ok
+test_parent_and_admin_cannot_edit (activities.tests.MyActivityRoleAccessTests.test_parent_and_admin_cannot_edit) ... ok
+test_parent_and_admin_cannot_post_create (activities.tests.MyActivityRoleAccessTests.test_parent_and_admin_cannot_post_create) ... ok
+test_parent_and_admin_forbidden (activities.tests.MyActivityRoleAccessTests.test_parent_and_admin_forbidden) ... ok
+test_teacher_allowed (activities.tests.MyActivityRoleAccessTests.test_teacher_allowed) ... ok
+test_admin_can_access_admin_pages (activities.tests.RoleAccessTests.test_admin_can_access_admin_pages) ... ok
+test_anonymous_redirected (activities.tests.RoleAccessTests.test_anonymous_redirected) ... ok
+test_parent_forbidden_everywhere (activities.tests.RoleAccessTests.test_parent_forbidden_everywhere) ... ok
+test_teacher_can_access_library_and_detail (activities.tests.RoleAccessTests.test_teacher_can_access_library_and_detail) ... ok
+test_teacher_cannot_post_create (activities.tests.RoleAccessTests.test_teacher_cannot_post_create) ... ok
+test_teacher_forbidden_on_admin_pages (activities.tests.RoleAccessTests.test_teacher_forbidden_on_admin_pages) ... ok
+test_combined_filters (activities.tests.SearchFilterPaginationTests.test_combined_filters) ... ok
+test_filter_by_age_group (activities.tests.SearchFilterPaginationTests.test_filter_by_age_group) ... ok
+test_filter_by_category (activities.tests.SearchFilterPaginationTests.test_filter_by_category) ... ok
+test_keyword_searches_title_and_description (activities.tests.SearchFilterPaginationTests.test_keyword_searches_title_and_description) ... ok
+test_pagination (activities.tests.SearchFilterPaginationTests.test_pagination) ... ok
+test_assign_button_present_on_card (activities.tests.TeacherVisibilityTests.test_assign_button_present_on_card) ... ok
+test_detail_404_for_other_teachers_unapproved (activities.tests.TeacherVisibilityTests.test_detail_404_for_other_teachers_unapproved) ... ok
+test_detail_shows_objective_instructions_materials (activities.tests.TeacherVisibilityTests.test_detail_shows_objective_instructions_materials) ... ok
+test_removed_never_shown_even_if_own (activities.tests.TeacherVisibilityTests.test_removed_never_shown_even_if_own) ... ok
+test_sees_approved_and_own_any_status_only (activities.tests.TeacherVisibilityTests.test_sees_approved_and_own_any_status_only) ... ok
+test_other_teacher_sees_it_after_approval (activities.tests.VisibilityServiceTests.test_other_teacher_sees_it_after_approval) ... ok
+test_usable_activities_rule (activities.tests.VisibilityServiceTests.test_usable_activities_rule) ... ok
+test_assigns_every_child (assignments.tests.ClassroomAssignmentTests.test_assigns_every_child) ... ok
+test_full_child_is_skipped_others_assigned (assignments.tests.ClassroomAssignmentTests.test_full_child_is_skipped_others_assigned) ... ok
+test_other_teachers_classroom_rejected (assignments.tests.ClassroomAssignmentTests.test_other_teachers_classroom_rejected) ... ok
+test_view_post_and_access (assignments.tests.ClassroomAssignmentTests.test_view_post_and_access) ... ok
+test_wrong_age_activity_rejected (assignments.tests.ClassroomAssignmentTests.test_wrong_age_activity_rejected) ... ok
+test_admin_forbidden (assignments.tests.RoleAccessTests.test_admin_forbidden) ... ok
+test_anonymous_redirected_to_login (assignments.tests.RoleAccessTests.test_anonymous_redirected_to_login) ... ok
+test_parent_forbidden (assignments.tests.RoleAccessTests.test_parent_forbidden) ... ok
+test_teacher_allowed (assignments.tests.RoleAccessTests.test_teacher_allowed) ... ok
+test_teacher_cannot_delete_other_teachers_assignment (assignments.tests.RoleAccessTests.test_teacher_cannot_delete_other_teachers_assignment) ... ok
+test_teacher_cannot_view_other_classroom_child (assignments.tests.RoleAccessTests.test_teacher_cannot_view_other_classroom_child) ... ok
+test_activity_allowed_rules (assignments.tests.ServiceRuleTests.test_activity_allowed_rules) ... ok
+test_age_rule (assignments.tests.ServiceRuleTests.test_age_rule) ... ok
+test_batch_allows_completing_to_two (assignments.tests.ServiceRuleTests.test_batch_allows_completing_to_two) ... ok
+test_batch_is_atomic (assignments.tests.ServiceRuleTests.test_batch_is_atomic) ... ok
+test_batch_minimum_two (assignments.tests.ServiceRuleTests.test_batch_minimum_two) ... ok
+test_cannot_delete_after_evaluation (assignments.tests.ServiceRuleTests.test_cannot_delete_after_evaluation) ... ok
+test_delete_without_evaluation (assignments.tests.ServiceRuleTests.test_delete_without_evaluation) ... ok
+test_get_assignments_for_child_date_range (assignments.tests.ServiceRuleTests.test_get_assignments_for_child_date_range) ... ok
+test_max_three_per_day (assignments.tests.ServiceRuleTests.test_max_three_per_day) ... ok
+test_non_teacher_rejected (assignments.tests.ServiceRuleTests.test_non_teacher_rejected) ... ok
+test_teacher_must_own_classroom (assignments.tests.ServiceRuleTests.test_teacher_must_own_classroom) ... ok
+test_unique_child_activity_date (assignments.tests.ServiceRuleTests.test_unique_child_activity_date) ... ok
+test_cannot_post_for_other_classroom_child (assignments.tests.ViewTests.test_cannot_post_for_other_classroom_child) ... ok
+test_child_day_lists_and_delete_flow (assignments.tests.ViewTests.test_child_day_lists_and_delete_flow) ... ok
+test_duplicate_error_shown (assignments.tests.ViewTests.test_duplicate_error_shown) ... ok
+test_max_three_error_shown (assignments.tests.ViewTests.test_max_three_error_shown) ... ok
+test_preselect_ignores_foreign_child_and_garbage (assignments.tests.ViewTests.test_preselect_ignores_foreign_child_and_garbage) ... ok
+test_preselect_query_params (assignments.tests.ViewTests.test_preselect_query_params) ... ok
+test_service_error_shown_as_form_error (assignments.tests.ViewTests.test_service_error_shown_as_form_error) ... ok
+test_valid_post_creates_and_redirects (assignments.tests.ViewTests.test_valid_post_creates_and_redirects) ... ok
+test_age_group_comes_from_classroom (children.tests.AgeGroupRuleTests.test_age_group_comes_from_classroom) ... ok
+test_child_form_has_no_age_group_field (children.tests.AgeGroupRuleTests.test_child_form_has_no_age_group_field) ... ok
+test_future_birth_date_rejected (children.tests.AgeGroupRuleTests.test_future_birth_date_rejected) ... ok
+test_admin_can_create_classroom_for_teacher (children.tests.OwnershipTests.test_admin_can_create_classroom_for_teacher) ... ok
+test_admin_can_edit_any_child (children.tests.OwnershipTests.test_admin_can_edit_any_child) ... ok
+test_admin_lists_everything (children.tests.OwnershipTests.test_admin_lists_everything) ... ok
+test_teacher_cannot_edit_other_child (children.tests.OwnershipTests.test_teacher_cannot_edit_other_child) ... ok
+test_teacher_cannot_edit_other_classroom (children.tests.OwnershipTests.test_teacher_cannot_edit_other_classroom) ... ok
+test_teacher_cannot_put_child_in_other_classroom (children.tests.OwnershipTests.test_teacher_cannot_put_child_in_other_classroom) ... ok
+test_teacher_classroom_owner_forced_to_self (children.tests.OwnershipTests.test_teacher_classroom_owner_forced_to_self) ... ok
+test_teacher_lists_only_own_classrooms_and_children (children.tests.OwnershipTests.test_teacher_lists_only_own_classrooms_and_children) ... ok
+test_admin_can_link_parent (children.tests.ParentLinkTests.test_admin_can_link_parent) ... ok
+test_parent_field_limited_to_approved_parents (children.tests.ParentLinkTests.test_parent_field_limited_to_approved_parents) ... ok
+test_parent_optional (children.tests.ParentLinkTests.test_parent_optional) ... ok
+test_pending_parent_rejected (children.tests.ParentLinkTests.test_pending_parent_rejected) ... ok
+test_teacher_can_link_parent (children.tests.ParentLinkTests.test_teacher_can_link_parent) ... ok
+test_admin_allowed (children.tests.RoleAccessTests.test_admin_allowed) ... ok
+test_anonymous_redirected_to_login (children.tests.RoleAccessTests.test_anonymous_redirected_to_login) ... ok
+test_parent_cannot_post (children.tests.RoleAccessTests.test_parent_cannot_post) ... ok
+test_parent_forbidden_everywhere (children.tests.RoleAccessTests.test_parent_forbidden_everywhere) ... ok
+test_teacher_allowed_on_own_objects (children.tests.RoleAccessTests.test_teacher_allowed_on_own_objects) ... ok
+test_buttons_depend_on_status (dashboard_admin.test_moderation.AllActivitiesTests.test_buttons_depend_on_status) ... ok
+test_combined_filters (dashboard_admin.test_moderation.AllActivitiesTests.test_combined_filters) ... ok
+test_create_activity_placeholder_renders (dashboard_admin.test_moderation.AllActivitiesTests.test_create_activity_placeholder_renders) ... ok
+test_filter_by_age_group (dashboard_admin.test_moderation.AllActivitiesTests.test_filter_by_age_group) ... ok
+test_filter_by_category (dashboard_admin.test_moderation.AllActivitiesTests.test_filter_by_category) ... ok
+test_filter_by_source_type (dashboard_admin.test_moderation.AllActivitiesTests.test_filter_by_source_type) ... ok
+test_filter_by_status (dashboard_admin.test_moderation.AllActivitiesTests.test_filter_by_status) ... ok
+test_invalid_filter_values_are_ignored (dashboard_admin.test_moderation.AllActivitiesTests.test_invalid_filter_values_are_ignored) ... ok
+test_lists_all_statuses_including_removed (dashboard_admin.test_moderation.AllActivitiesTests.test_lists_all_statuses_including_removed) ... ok
+test_remove_is_soft_and_restore_approves (dashboard_admin.test_moderation.AllActivitiesTests.test_remove_is_soft_and_restore_approves) ... ok
+test_removing_twice_shows_error (dashboard_admin.test_moderation.AllActivitiesTests.test_removing_twice_shows_error) ... ok
+test_restoring_non_removed_shows_error (dashboard_admin.test_moderation.AllActivitiesTests.test_restoring_non_removed_shows_error) ... ok
+test_search_by_title (dashboard_admin.test_moderation.AllActivitiesTests.test_search_by_title) ... ok
+test_approves_pending (dashboard_admin.test_moderation.ApproveActivityTests.test_approves_pending) ... ok
+test_non_admin_actor_is_refused (dashboard_admin.test_moderation.ApproveActivityTests.test_non_admin_actor_is_refused) ... ok
+test_other_statuses_are_errors (dashboard_admin.test_moderation.ApproveActivityTests.test_other_statuses_are_errors) ... ok
+test_create_blank_name_is_an_error (dashboard_admin.test_moderation.CategoryServiceTests.test_create_blank_name_is_an_error) ... ok
+test_create_duplicate_is_an_error_case_insensitive (dashboard_admin.test_moderation.CategoryServiceTests.test_create_duplicate_is_an_error_case_insensitive) ... ok
+test_create_normalizes_whitespace (dashboard_admin.test_moderation.CategoryServiceTests.test_create_normalizes_whitespace) ... ok
+test_create_too_long_is_an_error (dashboard_admin.test_moderation.CategoryServiceTests.test_create_too_long_is_an_error) ... ok
+test_delete_category_with_activities_is_blocked (dashboard_admin.test_moderation.CategoryServiceTests.test_delete_category_with_activities_is_blocked) ... ok
+test_delete_category_with_only_removed_activities_is_blocked (dashboard_admin.test_moderation.CategoryServiceTests.test_delete_category_with_only_removed_activities_is_blocked) ... ok
+test_delete_empty_category (dashboard_admin.test_moderation.CategoryServiceTests.test_delete_empty_category) ... ok
+test_non_admin_actor_is_refused (dashboard_admin.test_moderation.CategoryServiceTests.test_non_admin_actor_is_refused) ... ok
+test_rename (dashboard_admin.test_moderation.CategoryServiceTests.test_rename) ... ok
+test_rename_case_only_change_is_allowed (dashboard_admin.test_moderation.CategoryServiceTests.test_rename_case_only_change_is_allowed) ... ok
+test_rename_to_existing_name_is_an_error (dashboard_admin.test_moderation.CategoryServiceTests.test_rename_to_existing_name_is_an_error) ... ok
+test_rename_to_same_name_is_an_error (dashboard_admin.test_moderation.CategoryServiceTests.test_rename_to_same_name_is_an_error) ... ok
+test_create (dashboard_admin.test_moderation.CategoryViewTests.test_create) ... ok
+test_create_blank_shows_form_error (dashboard_admin.test_moderation.CategoryViewTests.test_create_blank_shows_form_error) ... ok
+test_create_duplicate_shows_form_error (dashboard_admin.test_moderation.CategoryViewTests.test_create_duplicate_shows_form_error) ... ok
+test_delete_category_with_activities_shows_message (dashboard_admin.test_moderation.CategoryViewTests.test_delete_category_with_activities_shows_message) ... ok
+test_delete_empty_category (dashboard_admin.test_moderation.CategoryViewTests.test_delete_empty_category) ... ok
+test_list_shows_activity_counts (dashboard_admin.test_moderation.CategoryViewTests.test_list_shows_activity_counts) ... ok
+test_rename (dashboard_admin.test_moderation.CategoryViewTests.test_rename) ... ok
+test_rename_form_is_prefilled (dashboard_admin.test_moderation.CategoryViewTests.test_rename_form_is_prefilled) ... ok
+test_rename_to_existing_name_shows_form_error (dashboard_admin.test_moderation.CategoryViewTests.test_rename_to_existing_name_shows_form_error) ... ok
+test_pages_work_with_no_data (dashboard_admin.test_moderation.EmptyTablesTests.test_pages_work_with_no_data) ... ok
+test_approve (dashboard_admin.test_moderation.ModerationQueueTests.test_approve) ... ok
+test_approving_a_non_pending_activity_shows_error (dashboard_admin.test_moderation.ModerationQueueTests.test_approving_a_non_pending_activity_shows_error) ... ok
+test_creator_falls_back_to_username (dashboard_admin.test_moderation.ModerationQueueTests.test_creator_falls_back_to_username) ... ok
+test_detail_of_removed_activity_offers_restore_only (dashboard_admin.test_moderation.ModerationQueueTests.test_detail_of_removed_activity_offers_restore_only) ... ok
+test_detail_shows_full_content_and_pending_actions (dashboard_admin.test_moderation.ModerationQueueTests.test_detail_shows_full_content_and_pending_actions) ... ok
+test_header_shows_pending_count (dashboard_admin.test_moderation.ModerationQueueTests.test_header_shows_pending_count) ... ok
+test_lists_only_pending (dashboard_admin.test_moderation.ModerationQueueTests.test_lists_only_pending) ... ok
+test_non_http_reference_is_not_a_link (dashboard_admin.test_moderation.ModerationQueueTests.test_non_http_reference_is_not_a_link) ... ok
+test_reject_returns_to_draft (dashboard_admin.test_moderation.ModerationQueueTests.test_reject_returns_to_draft) ... ok
+test_shows_listed_fields (dashboard_admin.test_moderation.ModerationQueueTests.test_shows_listed_fields) ... ok
+test_unsafe_next_url_is_ignored (dashboard_admin.test_moderation.ModerationQueueTests.test_unsafe_next_url_is_ignored) ... ok
+test_non_admin_actor_is_refused (dashboard_admin.test_moderation.RejectActivityTests.test_non_admin_actor_is_refused) ... ok
+test_other_statuses_are_errors (dashboard_admin.test_moderation.RejectActivityTests.test_other_statuses_are_errors) ... ok
+test_rejects_pending_to_draft (dashboard_admin.test_moderation.RejectActivityTests.test_rejects_pending_to_draft) ... ok
+test_already_removed_is_an_error (dashboard_admin.test_moderation.RemoveActivityTests.test_already_removed_is_an_error) ... ok
+test_is_a_soft_delete (dashboard_admin.test_moderation.RemoveActivityTests.test_is_a_soft_delete) ... ok
+test_non_admin_actor_is_refused (dashboard_admin.test_moderation.RemoveActivityTests.test_non_admin_actor_is_refused) ... ok
+test_removes_from_draft_pending_and_approved (dashboard_admin.test_moderation.RemoveActivityTests.test_removes_from_draft_pending_and_approved) ... ok
+test_non_admin_actor_is_refused (dashboard_admin.test_moderation.RestoreActivityTests.test_non_admin_actor_is_refused) ... ok
+test_other_statuses_are_errors (dashboard_admin.test_moderation.RestoreActivityTests.test_other_statuses_are_errors) ... ok
+test_restores_removed_to_approved (dashboard_admin.test_moderation.RestoreActivityTests.test_restores_removed_to_approved) ... ok
+test_action_urls_reject_get_for_admin (dashboard_admin.test_moderation.RoleAccessTests.test_action_urls_reject_get_for_admin) ... ok
+test_admin_can_open_pages (dashboard_admin.test_moderation.RoleAccessTests.test_admin_can_open_pages) ... ok
+test_anonymous_is_redirected_to_login (dashboard_admin.test_moderation.RoleAccessTests.test_anonymous_is_redirected_to_login) ... ok
+test_parent_gets_403 (dashboard_admin.test_moderation.RoleAccessTests.test_parent_gets_403) ... ok
+test_post_requires_csrf_token (dashboard_admin.test_moderation.RoleAccessTests.test_post_requires_csrf_token) ... ok
+test_teacher_gets_403 (dashboard_admin.test_moderation.RoleAccessTests.test_teacher_gets_403) ... ok
+test_approve_parent_shows_link_reminder (dashboard_admin.tests.ApprovalQueueTests.test_approve_parent_shows_link_reminder) ... ok
+test_approve_teacher_has_no_parent_reminder (dashboard_admin.tests.ApprovalQueueTests.test_approve_teacher_has_no_parent_reminder) ... ok
+test_filter_by_role (dashboard_admin.tests.ApprovalQueueTests.test_filter_by_role) ... ok
+test_invalid_role_filter_is_ignored (dashboard_admin.tests.ApprovalQueueTests.test_invalid_role_filter_is_ignored) ... ok
+test_lists_only_pending_users (dashboard_admin.tests.ApprovalQueueTests.test_lists_only_pending_users) ... ok
+test_reject_pending_user (dashboard_admin.tests.ApprovalQueueTests.test_reject_pending_user) ... ok
+test_shows_note_and_username (dashboard_admin.tests.ApprovalQueueTests.test_shows_note_and_username) ... ok
+test_unsafe_next_url_is_ignored (dashboard_admin.tests.ApprovalQueueTests.test_unsafe_next_url_is_ignored) ... ok
+test_already_approved_is_an_error (dashboard_admin.tests.ApproveUserTests.test_already_approved_is_an_error) ... ok
+test_approves_pending_user (dashboard_admin.tests.ApproveUserTests.test_approves_pending_user) ... ok
+test_non_admin_actor_is_refused (dashboard_admin.tests.ApproveUserTests.test_non_admin_actor_is_refused) ... ok
+test_rejected_user_can_be_approved (dashboard_admin.tests.ApproveUserTests.test_rejected_user_can_be_approved) ... ok
+test_admin_login_lands_on_dashboard (dashboard_admin.tests.DashboardHomeTests.test_admin_login_lands_on_dashboard) ... ok
+test_counts_with_data (dashboard_admin.tests.DashboardHomeTests.test_counts_with_data) ... ok
+test_url_path_is_unchanged (dashboard_admin.tests.DashboardHomeTests.test_url_path_is_unchanged) ... ok
+test_empty_is_valid (dashboard_admin.tests.DateRangeFormTests.test_empty_is_valid) ... ok
+test_from_after_to_is_invalid (dashboard_admin.tests.DateRangeFormTests.test_from_after_to_is_invalid) ... ok
+test_already_deactivated_is_an_error (dashboard_admin.tests.DeactivateUserTests.test_already_deactivated_is_an_error) ... ok
+test_cannot_deactivate_another_admin (dashboard_admin.tests.DeactivateUserTests.test_cannot_deactivate_another_admin) ... ok
+test_cannot_deactivate_own_account (dashboard_admin.tests.DeactivateUserTests.test_cannot_deactivate_own_account) ... ok
+test_deactivates_user (dashboard_admin.tests.DeactivateUserTests.test_deactivates_user) ... ok
+test_counts_are_zero_when_tables_are_empty (dashboard_admin.tests.EmptyDashboardTests.test_counts_are_zero_when_tables_are_empty) ... ok
+test_csv_export_empty (dashboard_admin.tests.EmptyServiceTests.test_csv_export_empty) ... ok
+test_lists_are_empty (dashboard_admin.tests.EmptyServiceTests.test_lists_are_empty) ... ok
+test_series_have_fixed_length_and_zeros (dashboard_admin.tests.EmptyServiceTests.test_series_have_fixed_length_and_zeros) ... ok
+test_summary_is_all_zeros (dashboard_admin.tests.EmptyServiceTests.test_summary_is_all_zeros) ... ok
+test_user_stats_empty (dashboard_admin.tests.EmptyServiceTests.test_user_stats_empty) ... ok
+test_category_charts (dashboard_admin.tests.PopulatedServiceTests.test_category_charts) ... ok
+test_csv_export_content (dashboard_admin.tests.PopulatedServiceTests.test_csv_export_content) ... ok
+test_csv_formula_injection_neutralised (dashboard_admin.tests.PopulatedServiceTests.test_csv_formula_injection_neutralised) ... ok
+test_daily_activity (dashboard_admin.tests.PopulatedServiceTests.test_daily_activity) ... ok
+test_date_range_filter (dashboard_admin.tests.PopulatedServiceTests.test_date_range_filter) ... ok
+test_evaluations_per_teacher (dashboard_admin.tests.PopulatedServiceTests.test_evaluations_per_teacher) ... ok
+test_summary (dashboard_admin.tests.PopulatedServiceTests.test_summary) ... ok
+test_top_activities (dashboard_admin.tests.PopulatedServiceTests.test_top_activities) ... ok
+test_top_activities_limit (dashboard_admin.tests.PopulatedServiceTests.test_top_activities_limit) ... ok
+test_user_matrix (dashboard_admin.tests.PopulatedServiceTests.test_user_matrix) ... ok
+test_weekly_registrations_exclude_admins (dashboard_admin.tests.PopulatedServiceTests.test_weekly_registrations_exclude_admins) ... ok
+test_already_active_is_an_error (dashboard_admin.tests.ReactivateUserTests.test_already_active_is_an_error) ... ok
+test_reactivates_user (dashboard_admin.tests.ReactivateUserTests.test_reactivates_user) ... ok
+test_already_rejected_is_an_error (dashboard_admin.tests.RejectUserTests.test_already_rejected_is_an_error) ... ok
+test_cannot_reject_another_admin (dashboard_admin.tests.RejectUserTests.test_cannot_reject_another_admin) ... ok
+test_cannot_reject_own_account (dashboard_admin.tests.RejectUserTests.test_cannot_reject_own_account) ... ok
+test_rejects_pending_user (dashboard_admin.tests.RejectUserTests.test_rejects_pending_user) ... ok
+test_action_urls_reject_get_for_admin (dashboard_admin.tests.RoleAccessTests.test_action_urls_reject_get_for_admin) ... ok
+test_admin_can_open_pages (dashboard_admin.tests.RoleAccessTests.test_admin_can_open_pages) ... ok
+test_anonymous_is_redirected_to_login (dashboard_admin.tests.RoleAccessTests.test_anonymous_is_redirected_to_login) ... ok
+test_parent_gets_403 (dashboard_admin.tests.RoleAccessTests.test_parent_gets_403) ... ok
+test_post_requires_csrf_token (dashboard_admin.tests.RoleAccessTests.test_post_requires_csrf_token) ... ok
+test_teacher_gets_403 (dashboard_admin.tests.RoleAccessTests.test_teacher_gets_403) ... ok
+test_admin_allowed (dashboard_admin.tests.StatisticsViewAccessTests.test_admin_allowed) ... ok
+test_anonymous_refused (dashboard_admin.tests.StatisticsViewAccessTests.test_anonymous_refused) ... ok
+test_export_invalid_range_redirects (dashboard_admin.tests.StatisticsViewAccessTests.test_export_invalid_range_redirects) ... ok
+test_export_is_csv (dashboard_admin.tests.StatisticsViewAccessTests.test_export_is_csv) ... ok
+test_invalid_range_still_renders_unfiltered (dashboard_admin.tests.StatisticsViewAccessTests.test_invalid_range_still_renders_unfiltered) ... ok
+test_page_renders_numbers_and_disclaimer (dashboard_admin.tests.StatisticsViewAccessTests.test_page_renders_numbers_and_disclaimer) ... ok
+test_page_with_date_range (dashboard_admin.tests.StatisticsViewAccessTests.test_page_with_date_range) ... ok
+test_parent_refused (dashboard_admin.tests.StatisticsViewAccessTests.test_parent_refused) ... ok
+test_teacher_refused (dashboard_admin.tests.StatisticsViewAccessTests.test_teacher_refused) ... ok
+test_admin_can_edit_own_full_name (dashboard_admin.tests.UpdateUserTests.test_admin_can_edit_own_full_name) ... ok
+test_cannot_change_approval_status_of_an_admin (dashboard_admin.tests.UpdateUserTests.test_cannot_change_approval_status_of_an_admin) ... ok
+test_cannot_change_own_role (dashboard_admin.tests.UpdateUserTests.test_cannot_change_own_role) ... ok
+test_cannot_change_role_of_another_admin (dashboard_admin.tests.UpdateUserTests.test_cannot_change_role_of_another_admin) ... ok
+test_non_admin_actor_is_refused (dashboard_admin.tests.UpdateUserTests.test_non_admin_actor_is_refused) ... ok
+test_none_leaves_fields_unchanged (dashboard_admin.tests.UpdateUserTests.test_none_leaves_fields_unchanged) ... ok
+test_role_must_be_teacher_or_parent (dashboard_admin.tests.UpdateUserTests.test_role_must_be_teacher_or_parent) ... ok
+test_unknown_approval_status_is_an_error (dashboard_admin.tests.UpdateUserTests.test_unknown_approval_status_is_an_error) ... ok
+test_updates_name_role_and_status (dashboard_admin.tests.UpdateUserTests.test_updates_name_role_and_status) ... ok
+test_admin_target_only_allows_full_name (dashboard_admin.tests.UserEditTests.test_admin_target_only_allows_full_name) ... ok
+test_approving_parent_via_edit_shows_reminder (dashboard_admin.tests.UserEditTests.test_approving_parent_via_edit_shows_reminder) ... ok
+test_edit_updates_fields (dashboard_admin.tests.UserEditTests.test_edit_updates_fields) ... ok
+test_own_account_only_allows_full_name (dashboard_admin.tests.UserEditTests.test_own_account_only_allows_full_name) ... ok
+test_role_admin_is_rejected_by_form (dashboard_admin.tests.UserEditTests.test_role_admin_is_rejected_by_form) ... ok
+test_combined_filters (dashboard_admin.tests.UserListTests.test_combined_filters) ... ok
+test_deactivate_and_reactivate_via_post (dashboard_admin.tests.UserListTests.test_deactivate_and_reactivate_via_post) ... ok
+test_filter_by_approval_status (dashboard_admin.tests.UserListTests.test_filter_by_approval_status) ... ok
+test_filter_by_role (dashboard_admin.tests.UserListTests.test_filter_by_role) ... ok
+test_no_reject_or_deactivate_buttons_for_admin_accounts (dashboard_admin.tests.UserListTests.test_no_reject_or_deactivate_buttons_for_admin_accounts) ... ok
+test_other_admin_deactivation_is_blocked_with_message (dashboard_admin.tests.UserListTests.test_other_admin_deactivation_is_blocked_with_message) ... ok
+test_reject_approved_user_via_post (dashboard_admin.tests.UserListTests.test_reject_approved_user_via_post) ... ok
+test_search_by_full_name (dashboard_admin.tests.UserListTests.test_search_by_full_name) ... ok
+test_search_by_username (dashboard_admin.tests.UserListTests.test_search_by_username) ... ok
+test_self_deactivation_is_blocked_with_message (dashboard_admin.tests.UserListTests.test_self_deactivation_is_blocked_with_message) ... ok
+test_reset_aborts_if_demo_user_owns_activities (dashboard_admin.tests_seed_demo.SeedDemoResetTests.test_reset_aborts_if_demo_user_owns_activities) ... ok
+test_reset_on_empty_database_is_safe (dashboard_admin.tests_seed_demo.SeedDemoResetTests.test_reset_on_empty_database_is_safe) ... ok
+test_reset_removes_only_demo_data (dashboard_admin.tests_seed_demo.SeedDemoResetTests.test_reset_removes_only_demo_data) ... ok
+test_classrooms_children_and_ages (dashboard_admin.tests_seed_demo.SeedDemoTests.test_classrooms_children_and_ages) ... ok
+test_fixture_is_requested (dashboard_admin.tests_seed_demo.SeedDemoTests.test_fixture_is_requested) ... ok
+test_missing_fixture_warns_but_does_not_fail (dashboard_admin.tests_seed_demo.SeedDemoTests.test_missing_fixture_warns_but_does_not_fail) ... ok
+test_output_lists_password_and_usernames (dashboard_admin.tests_seed_demo.SeedDemoTests.test_output_lists_password_and_usernames) ... ok
+test_pending_users_have_no_children (dashboard_admin.tests_seed_demo.SeedDemoTests.test_pending_users_have_no_children) ... ok
+test_roles_and_statuses (dashboard_admin.tests_seed_demo.SeedDemoTests.test_roles_and_statuses) ... ok
+test_run_twice_creates_no_duplicates (dashboard_admin.tests_seed_demo.SeedDemoTests.test_run_twice_creates_no_duplicates) ... ok
+test_assignment_list_is_teacher_scoped_and_shows_status (evaluations.tests.TeacherEvaluationTests.test_assignment_list_is_teacher_scoped_and_shows_status) ... ok
+test_assignment_list_uses_the_chosen_date (evaluations.tests.TeacherEvaluationTests.test_assignment_list_uses_the_chosen_date) ... ok
+test_invalid_evaluation_is_not_saved (evaluations.tests.TeacherEvaluationTests.test_invalid_evaluation_is_not_saved) ... ok
+test_submit_creates_and_updates_single_evaluation (evaluations.tests.TeacherEvaluationTests.test_submit_creates_and_updates_single_evaluation) ... ok
+test_submit_rejects_non_classroom_teacher (evaluations.tests.TeacherEvaluationTests.test_submit_rejects_non_classroom_teacher) ... ok
+test_teacher_can_submit_evaluation_and_cannot_open_another_classroom_assignment (evaluations.tests.TeacherEvaluationTests.test_teacher_can_submit_evaluation_and_cannot_open_another_classroom_assignment) ... ok
+test_returns_empty_safe_values_when_no_assignments_exist (reports.tests.ChildProgressTests.test_returns_empty_safe_values_when_no_assignments_exist) ... ok
+test_returns_progress_metrics_for_inclusive_date_range (reports.tests.ChildProgressTests.test_returns_progress_metrics_for_inclusive_date_range) ... ok
+test_admin_can_view_any_child_progress_report (reports.tests.ParentPortalTests.test_admin_can_view_any_child_progress_report) ... ok
+test_child_report_shows_daily_performance_and_teacher_feedback (reports.tests.ParentPortalTests.test_child_report_shows_daily_performance_and_teacher_feedback) ... FAIL
+test_existing_parent_dashboard_url_opens_the_portal (reports.tests.ParentPortalTests.test_existing_parent_dashboard_url_opens_the_portal) ... ok
+test_parent_can_choose_another_date (reports.tests.ParentPortalTests.test_parent_can_choose_another_date) ... ok
+test_parent_cannot_open_another_parents_child_report (reports.tests.ParentPortalTests.test_parent_cannot_open_another_parents_child_report) ... ok
+test_parent_dashboard_lists_only_their_own_children (reports.tests.ParentPortalTests.test_parent_dashboard_lists_only_their_own_children) ... FAIL
+test_parent_without_linked_children_sees_friendly_message (reports.tests.ParentPortalTests.test_parent_without_linked_children_sees_friendly_message) ... ok
+test_progress_report_uses_date_range_and_passes_chart_data_safely (reports.tests.ParentPortalTests.test_progress_report_uses_date_range_and_passes_chart_data_safely) ... FAIL
+test_teacher_can_view_classroom_child_but_not_another_classroom (reports.tests.ParentPortalTests.test_teacher_can_view_classroom_child_but_not_another_classroom) ... ok
+
+======================================================================
+FAIL: test_child_report_shows_daily_performance_and_teacher_feedback (reports.tests.ParentPortalTests.test_child_report_shows_daily_performance_and_teacher_feedback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "H:\EWU\CSE 412\Project\main_system\reports\tests.py", line 345, in test_child_report_shows_daily_performance_and_teacher_feedback
+    self.assertContains(
+AssertionError: False is not true : Couldn't find 'This report supports teacher observation and is not a clinical or diagnostic assessment.' in the following response
+b'\n<!doctype html>\n<html lang="en">\n\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Parent&#x27;s child\'s daily activities</title>\n  <!-- Updated Google Fonts -->\n  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"\n    rel="stylesheet">\n  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">\n  <!-- Add Bootstrap Icons for softer UI elements -->\n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">\n  <link href="/static/css/theme.css" rel="stylesheet">\n  \n</head>\n\n<body>\n  <nav class="navbar navbar-expand-lg app-navbar sticky-top">\n    <div class="container">\n\n      <!-- LEFT: Brand / Website Name -->\n      <a class="navbar-brand" href="/">\n        Brain Development Evaluation\n      </a>\n\n      <!-- Mobile Toggle Button -->\n      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"\n        data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">\n        <span class="navbar-toggler-icon"></span>\n      </button>\n\n      <!-- Collapsible Wrapper -->\n      <div class="collapse navbar-collapse" id="mainNav">\n\n        <!-- MIDDLE: Navigation Links (flex-grow to push right items to the edge) -->\n        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">\n          \n          \n          <li class="nav-item"><a\n              class="nav-link"\n              href="/reports/">Parent dashboard</a></li>\n          \n          \n        </ul>\n\n        <!-- RIGHT: User Info & Logout -->\n        <ul class="navbar-nav align-items-lg-center gap-2">\n          \n          <li class="nav-item">\n            <a class="nav-link me-2" href="/profile/">\n              portal-parent (Parent)\n            </a>\n          </li>\n          <li class="nav-item">\n            <form method="post" action="/logout/" class="d-inline">\n              <input type="hidden" name="csrfmiddlewaretoken" value="xxf9dUQl80G0VxKWR79uHFlMW1qymZQyr4bsw99aD20IVdF6p4W9nzny4n4mEoxD">\n              <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3">\n                <i class="bi bi-box-arrow-right me-1"></i> Log out\n              </button>\n            </form>\n          </li>\n          \n        </ul>\n\n      </div>\n    </div>\n  </nav>\n\n  <main class="container py-4">\n    \n\n    \n<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3">\n  <div>\n    <a class="btn btn-outline-secondary btn-sm mb-2" href="/reports/">All children</a>\n    <a class="btn btn-outline-primary btn-sm mb-2" href="/reports/children/1/progress/">Progress report</a>\n    <h1 class="h3 mb-0">Parent&#x27;s child\'s daily activities</h1>\n  </div>\n  <form method="get" class="d-flex align-items-end gap-2">\n    <div>\n      <label class="form-label mb-1" for="id_date">Choose a date</label>\n      <input type="date" name="date" value="2026-12-08" class="form-control" required id="id_date">\n      \n    </div>\n    <button class="btn btn-outline-primary" type="submit">View day</button>\n  </form>\n</div>\n\n\n  \n    <article class="card shadow-sm mb-3">\n      <div class="card-header bg-white d-flex flex-wrap justify-content-between gap-2">\n        <h2 class="h5 mb-0">Shape sorting</h2>\n        \n          <span class="badge text-bg-success">\n            Completed \xc2\xb7 Score 8/10\n          </span>\n        \n      </div>\n      <div class="card-body">\n        \n          <p>An enjoyable activity: shape sorting.</p>\n        \n\n        <h3 class="h6">Why this activity matters</h3>\n        <p>Sorting shapes helps build early problem-solving skills.</p>\n\n        \n          <h3 class="h6">What your child did</h3>\n          <p>Complete the activity together.</p>\n        \n        \n          <p><strong>Materials:</strong> Everyday household items.</p>\n        \n\n        \n          <dl class="row mb-0">\n            \n              <dt class="col-sm-4">Skill the teacher focused on</dt>\n              <dd class="col-sm-8">Recognizing shapes and matching them.</dd>\n            \n            \n              <dt class="col-sm-4">Teacher\'s observations</dt>\n              <dd class="col-sm-8">Matched most shapes independently.</dd>\n            \n            \n              <dt class="col-sm-4">Suggestions</dt>\n              <dd class="col-sm-8">Offer a few shapes at a time.</dd>\n            \n            \n              <dt class="col-sm-4">Try this at home</dt>\n              <dd class="col-sm-8">Sort buttons or blocks together.</dd>\n            \n            <dt class="col-sm-4">Time and tries</dt>\n            <dd class="col-sm-8">\n              120 seconds \xc2\xb7 2\n              tries\n            </dd>\n          </dl>\n        \n      </div>\n    </article>\n  \n\n\n\n\n  </main>\n\n  <footer class="page-footer mt-auto">\n    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">\n      <span class="fw-bold text-dark">Brain Development Evaluation <span class="text-muted fw-normal">\xe2\x80\x94 ages\n          3\xe2\x80\x935</span></span>\n      <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>This report supports teacher observation and\n        is not a clinical or diagnostic assessment.</span>\n    </div>\n  </footer>\n\n  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>\n  \n</body>\n\n</html>'
+
+======================================================================
+FAIL: test_parent_dashboard_lists_only_their_own_children (reports.tests.ParentPortalTests.test_parent_dashboard_lists_only_their_own_children)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "H:\EWU\CSE 412\Project\main_system\reports\tests.py", line 302, in test_parent_dashboard_lists_only_their_own_children
+    self.assertContains(
+AssertionError: False is not true : Couldn't find 'This report supports teacher observation and is not a clinical or diagnostic assessment.' in the following response
+b'\n<!doctype html>\n<html lang="en">\n\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Your children\'s reports</title>\n  <!-- Updated Google Fonts -->\n  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"\n    rel="stylesheet">\n  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">\n  <!-- Add Bootstrap Icons for softer UI elements -->\n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">\n  <link href="/static/css/theme.css" rel="stylesheet">\n  \n</head>\n\n<body>\n  <nav class="navbar navbar-expand-lg app-navbar sticky-top">\n    <div class="container">\n\n      <!-- LEFT: Brand / Website Name -->\n      <a class="navbar-brand" href="/">\n        Brain Development Evaluation\n      </a>\n\n      <!-- Mobile Toggle Button -->\n      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"\n        data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">\n        <span class="navbar-toggler-icon"></span>\n      </button>\n\n      <!-- Collapsible Wrapper -->\n      <div class="collapse navbar-collapse" id="mainNav">\n\n        <!-- MIDDLE: Navigation Links (flex-grow to push right items to the edge) -->\n        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">\n          \n          \n          <li class="nav-item"><a\n              class="nav-link active"\n              href="/reports/">Parent dashboard</a></li>\n          \n          \n        </ul>\n\n        <!-- RIGHT: User Info & Logout -->\n        <ul class="navbar-nav align-items-lg-center gap-2">\n          \n          <li class="nav-item">\n            <a class="nav-link me-2" href="/profile/">\n              portal-parent (Parent)\n            </a>\n          </li>\n          <li class="nav-item">\n            <form method="post" action="/logout/" class="d-inline">\n              <input type="hidden" name="csrfmiddlewaretoken" value="UUduxyR2BpWePWuITHTiuEjxnIVqxOe9GIis3WFHYFnXms7qbekg3FSstSC9UbT4">\n              <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3">\n                <i class="bi bi-box-arrow-right me-1"></i> Log out\n              </button>\n            </form>\n          </li>\n          \n        </ul>\n\n      </div>\n    </div>\n  </nav>\n\n  <main class="container py-4">\n    \n\n    \n<h1 class="h3 mb-2">Your children\'s reports</h1>\n<p class="text-muted">Choose a child to see activities and feedback from their teacher.</p>\n\n\n  <div class="row g-3">\n    \n      <div class="col-md-6 col-lg-4">\n        <section class="card h-100 shadow-sm">\n          <div class="card-body">\n            <h2 class="h5">Parent&#x27;s child</h2>\n            <p class="text-muted mb-3">Parent portal room</p>\n            <a class="btn btn-primary" href="/reports/children/1/">\n              View daily activities\n            </a>\n            <a class="btn btn-outline-primary mt-2" href="/reports/children/1/progress/">\n              View progress report\n            </a>\n          </div>\n        </section>\n      </div>\n    \n  </div>\n\n\n\n\n  </main>\n\n  <footer class="page-footer mt-auto">\n    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">\n      <span class="fw-bold text-dark">Brain Development Evaluation <span class="text-muted fw-normal">\xe2\x80\x94 ages\n          3\xe2\x80\x935</span></span>\n      <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>This report supports teacher observation and\n        is not a clinical or diagnostic assessment.</span>\n    </div>\n  </footer>\n\n  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>\n  \n</body>\n\n</html>'
+
+======================================================================
+FAIL: test_progress_report_uses_date_range_and_passes_chart_data_safely (reports.tests.ParentPortalTests.test_progress_report_uses_date_range_and_passes_chart_data_safely)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "H:\EWU\CSE 412\Project\main_system\reports\tests.py", line 402, in test_progress_report_uses_date_range_and_passes_chart_data_safely
+    self.assertContains(
+AssertionError: False is not true : Couldn't find 'This report supports teacher observation and is not a clinical or diagnostic assessment.' in the following response
+b'\n<!doctype html>\n<html lang="en">\n\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Parent&#x27;s child\'s progress report</title>\n  <!-- Updated Google Fonts -->\n  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"\n    rel="stylesheet">\n  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">\n  <!-- Add Bootstrap Icons for softer UI elements -->\n  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">\n  <link href="/static/css/theme.css" rel="stylesheet">\n  \n</head>\n\n<body>\n  <nav class="navbar navbar-expand-lg app-navbar sticky-top">\n    <div class="container">\n\n      <!-- LEFT: Brand / Website Name -->\n      <a class="navbar-brand" href="/">\n        Brain Development Evaluation\n      </a>\n\n      <!-- Mobile Toggle Button -->\n      <button class="navbar-toggler border-0 shadow-none" type="button" data-bs-toggle="collapse"\n        data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">\n        <span class="navbar-toggler-icon"></span>\n      </button>\n\n      <!-- Collapsible Wrapper -->\n      <div class="collapse navbar-collapse" id="mainNav">\n\n        <!-- MIDDLE: Navigation Links (flex-grow to push right items to the edge) -->\n        <ul class="navbar-nav mx-auto mb-2 mb-lg-0">\n          \n          \n          <li class="nav-item"><a\n              class="nav-link"\n              href="/reports/">Parent dashboard</a></li>\n          \n          \n        </ul>\n\n        <!-- RIGHT: User Info & Logout -->\n        <ul class="navbar-nav align-items-lg-center gap-2">\n          \n          <li class="nav-item">\n            <a class="nav-link me-2" href="/profile/">\n              portal-parent (Parent)\n            </a>\n          </li>\n          <li class="nav-item">\n            <form method="post" action="/logout/" class="d-inline">\n              <input type="hidden" name="csrfmiddlewaretoken" value="KwXfy2XOCYkGa83FNs4Knsugx8MykDndGNaw3F2rQPO8waRZbhTkblWY9ESLa7Xm">\n              <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3">\n                <i class="bi bi-box-arrow-right me-1"></i> Log out\n              </button>\n            </form>\n          </li>\n          \n        </ul>\n\n      </div>\n    </div>\n  </nav>\n\n  <main class="container py-4">\n    \n\n    \n<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">\n  <div>\n    \n      <a class="btn btn-outline-secondary btn-sm mb-2" href="/reports/children/1/">Daily activities</a>\n    \n    <h1 class="h3 mb-0">Parent&#x27;s child\'s progress report</h1>\n  </div>\n  <form method="get" class="d-flex flex-wrap align-items-end gap-2">\n    \n      <div>\n        <label class="form-label mb-1" for="id_start_date">From</label>\n        <input type="date" name="start_date" value="2026-12-08" class="form-control" required id="id_start_date">\n        \n      </div>\n    \n      <div>\n        <label class="form-label mb-1" for="id_end_date">To</label>\n        <input type="date" name="end_date" value="2026-12-08" class="form-control" required id="id_end_date">\n        \n      </div>\n    \n    <button class="btn btn-primary" type="submit">Update report</button>\n  </form>\n</div>\n\n\n  <section aria-label="Progress summary" class="row g-3 mb-4">\n    <div class="col-md-4">\n      <div class="card h-100 shadow-sm"><div class="card-body">\n        <h2 class="h6 text-muted">Completion rate</h2>\n        <p class="display-6 mb-0">100.00%</p>\n      </div></div>\n    </div>\n    <div class="col-md-4">\n      <div class="card h-100 shadow-sm"><div class="card-body">\n        <h2 class="h6 text-muted">Average score</h2>\n        <p class="display-6 mb-0">8.0 <span class="fs-5">/ 10</span></p>\n      </div></div>\n    </div>\n    <div class="col-md-4">\n      <div class="card h-100 shadow-sm"><div class="card-body">\n        <h2 class="h6 text-muted">Activities done</h2>\n        <p class="display-6 mb-0">1 <span class="fs-5">of 1</span></p>\n      </div></div>\n    </div>\n  </section>\n\n  <section class="card shadow-sm mb-4">\n    <div class="card-body">\n      <h2 class="h5">Average score by activity category</h2>\n      \n        <div class="table-responsive">\n          <table class="table table-striped align-middle mb-0">\n            <thead><tr><th scope="col">Category</th><th scope="col">Average score</th></tr></thead>\n            <tbody>\n              \n                <tr><th scope="row">Parent portal activities</th><td>8.0 / 10</td></tr>\n              \n            </tbody>\n          </table>\n        </div>\n      \n    </div>\n  </section>\n\n  <div class="row g-4">\n    <section class="col-lg-6" aria-labelledby="score-trend-title">\n      <div class="card h-100 shadow-sm"><div class="card-body">\n        <h2 id="score-trend-title" class="h5">Score trend</h2>\n        \n          <canvas id="score-trend-chart" aria-label="Average score by date" role="img"></canvas>\n        \n      </div></div>\n    </section>\n    <section class="col-lg-6" aria-labelledby="category-score-title">\n      <div class="card h-100 shadow-sm"><div class="card-body">\n        <h2 id="category-score-title" class="h5">Average score by category</h2>\n        \n          <canvas id="category-score-chart" aria-label="Average score by category" role="img"></canvas>\n        \n      </div></div>\n    </section>\n  </div>\n\n\n\n\n  </main>\n\n  <footer class="page-footer mt-auto">\n    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">\n      <span class="fw-bold text-dark">Brain Development Evaluation <span class="text-muted fw-normal">\xe2\x80\x94 ages\n          3\xe2\x80\x935</span></span>\n      <span class="text-muted small"><i class="bi bi-info-circle me-1"></i>This report supports teacher observation and\n        is not a clinical or diagnostic assessment.</span>\n    </div>\n  </footer>\n\n  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>\n  \n\n  <script id="progress-chart-data" type="application/json">{"trend_labels": ["2026-12-08"], "trend_scores": [8.0], "category_labels": ["Parent portal activities"], "category_scores": [8.0]}</script>\n  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>\n  <script>\n    const progressChartData = JSON.parse(document.getElementById("progress-chart-data").textContent);\n    const scoreTrendCanvas = document.getElementById("score-trend-chart");\n    if (scoreTrendCanvas) {\n      new Chart(scoreTrendCanvas, {\n        type: "line",\n        data: {\n          labels: progressChartData.trend_labels,\n          datasets: [{\n            label: "Average score",\n            data: progressChartData.trend_scores,\n            borderColor: "#0d6efd",\n            backgroundColor: "rgba(13, 110, 253, 0.15)",\n            tension: 0.25\n          }]\n        },\n        options: {\n          responsive: true,\n          scales: { y: { min: 0, max: 10 } }\n        }\n      });\n    }\n\n    const categoryScoreCanvas = document.getElementById("category-score-chart");\n    if (categoryScoreCanvas) {\n      new Chart(categoryScoreCanvas, {\n        type: "bar",\n        data: {\n          labels: progressChartData.category_labels,\n          datasets: [{\n            label: "Average score",\n            data: progressChartData.category_scores,\n            backgroundColor: "#198754"\n          }]\n        },\n        options: {\n          responsive: true,\n          scales: { y: { min: 0, max: 10 } }\n        }\n      });\n    }\n  </script>\n\n\n</body>\n\n</html>'
+
+----------------------------------------------------------------------
+Ran 269 tests in 531.128s
+
+FAILED (failures=3)
+Destroying test database for alias 'default' ('file:memorydb_default?mode=memory&cache=shared')...
+ OK
+System check identified no issues (0 silenced).
