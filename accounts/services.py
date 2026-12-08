@@ -123,3 +123,29 @@ def update_user(actor, target, *, full_name=None, role=None, approval_status=Non
 def get_approval_followup(user) -> str | None:
     """Extra message to show the admin after approving this user, if any."""
     return PARENT_LINK_REMINDER if user.role == Role.PARENT else None
+
+def get_teacher_dashboard(teacher):
+    from django.utils import timezone
+
+    from assignments.models import DailyAssignment
+    from children.models import Child, Classroom
+    from evaluations.models import Evaluation
+
+    classrooms = Classroom.objects.filter(teacher=teacher)
+    children = Child.objects.filter(classroom__teacher=teacher)
+    pending = DailyAssignment.objects.filter(
+        child__classroom__teacher=teacher,
+        date__lte=timezone.localdate(),
+        evaluation__isnull=True,
+    )
+    recent = (
+        Evaluation.objects.filter(assignment__child__classroom__teacher=teacher)
+        .select_related("assignment__child", "assignment__activity")
+        .order_by("-evaluated_at")[:5]
+    )
+    return {
+        "classroom_count": classrooms.count(),
+        "child_count": children.count(),
+        "pending_evaluations": pending.count(),
+        "recent_evaluations": list(recent),
+    }

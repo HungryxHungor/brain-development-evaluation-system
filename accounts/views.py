@@ -1,16 +1,16 @@
+from django.contrib import messages
 from django.contrib.auth import logout
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView
 from django.shortcuts import redirect
 from django.urls import reverse, reverse_lazy
-from django.views.generic import FormView, RedirectView, TemplateView
+from django.views.generic import FormView, RedirectView, TemplateView, UpdateView
 
-from .forms import ApprovedAuthenticationForm, RegistrationForm
+from . import services
+from .forms import ApprovedAuthenticationForm, ProfileForm, RegistrationForm
 from .permissions import TeacherRequiredMixin
 from .services import get_dashboard_url_name
-from .forms import ProfileForm
-from django.contrib import messages
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import UpdateView
+
 
 class HomeRedirectView(RedirectView):
     permanent = False
@@ -57,11 +57,14 @@ class PendingApprovalView(TemplateView):
     template_name = "accounts/pending.html"
 
 
-# Placeholder dashboard
-
 class TeacherDashboardView(TeacherRequiredMixin, TemplateView):
-    template_name = "accounts/placeholder_dashboard.html"
+    template_name = "accounts/placeholder_dashboard.html"  # see note below
     extra_context = {"dashboard_title": "Teacher dashboard"}
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context.update(services.get_teacher_dashboard(self.request.user))
+        return context
 
 
 class ProfileEditView(LoginRequiredMixin, UpdateView):
