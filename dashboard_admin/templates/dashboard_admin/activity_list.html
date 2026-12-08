@@ -65,7 +65,7 @@
     {% for activity in activities %}
       <tr>
         <td><a href="{% url 'dashboard_admin:activity_detail' activity.pk %}">{{ activity.title }}</a></td>
-        <td>{{ activity.created_by.full_name|default:activity.created_by.username }}</td>
+        <td>{% if activity.created_by %}{{ activity.created_by.full_name|default:activity.created_by.username }}{% else %}Library (no owner){% endif %}</td>
         <td>{{ activity.category.name }}</td>
         <td>{{ activity.get_age_group_display }}</td>
         <td>{{ activity.get_source_type_display }}</td>
