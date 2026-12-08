@@ -1,6 +1,6 @@
 # Create your tests here.
 from datetime import date, timedelta
-
+from datetime import date as _date
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -275,3 +275,78 @@ class ViewTests(Base):
         resp = self.client.post(reverse("assignments:delete", args=[asg.pk]))
         self.assertEqual(resp.status_code, 302)
         self.assertFalse(DailyAssignment.objects.filter(pk=asg.pk).exists())
+
+
+
+
+#test import for classroom assignment
+from accounts.models import ApprovalStatus, Role, User
+from assignments.models import DailyAssignment
+from assignments.services import assign_activities_to_classroom
+from children.models import Child, Classroom
+
+
+class ClassroomAssignmentTests(TestCase):
+    def setUp(self):
+        mk = User.objects.create_user
+        self.teacher = mk("cl_t", password="pw12345!", role=Role.TEACHER,
+                          approval_status=ApprovalStatus.APPROVED)
+        self.other = mk("cl_o", password="pw12345!", role=Role.TEACHER,
+                        approval_status=ApprovalStatus.APPROVED)
+        self.room = Classroom.objects.create(name="R4", age_group=4, teacher=self.teacher)
+        self.other_room = Classroom.objects.create(name="R5", age_group=4, teacher=self.other)
+        self.c1 = Child.objects.create(full_name="A Child", date_of_birth="2021-01-01", classroom=self.room)
+        self.c2 = Child.objects.create(full_name="B Child", date_of_birth="2021-02-01", classroom=self.room)
+        cat = ActivityCategory.objects.create(name="Cat")
+
+        def act(title, age=4):
+            return Activity.objects.create(
+                title=title, description="d", instructions="i", objective="o", category=cat,
+                age_group=age, est_minutes=5, created_by=self.teacher,
+                status=Activity.Status.APPROVED,
+            )
+
+        self.a1, self.a2 = act("A1"), act("A2")
+        self.wrong_age = act("Wrong", age=3)
+        self.day = _date(2026, 12, 9)
+
+    def test_assigns_every_child(self):
+        r = assign_activities_to_classroom(self.room, [self.a1, self.a2], self.day, self.teacher)
+        self.assertEqual(len(r["assigned"]), 2)
+        self.assertEqual(r["skipped"], [])
+        self.assertEqual(DailyAssignment.objects.count(), 4)
+
+    def test_full_child_is_skipped_others_assigned(self):
+        cat = self.a1.category
+        for i in range(3):
+            extra = Activity.objects.create(
+                title=f"X{i}", description="d", instructions="i", objective="o", category=cat,
+                age_group=4, est_minutes=5, created_by=self.teacher, status=Activity.Status.APPROVED,
+            )
+            DailyAssignment.objects.create(child=self.c2, activity=extra, date=self.day,
+                                           assigned_by=self.teacher)
+        r = assign_activities_to_classroom(self.room, [self.a1, self.a2], self.day, self.teacher)
+        self.assertEqual([c.pk for c in r["assigned"]], [self.c1.pk])
+        self.assertEqual([c.pk for c, _ in r["skipped"]], [self.c2.pk])
+
+    def test_wrong_age_activity_rejected(self):
+        with self.assertRaises(ValidationError):
+            assign_activities_to_classroom(self.room, [self.a1, self.wrong_age], self.day, self.teacher)
+        self.assertEqual(DailyAssignment.objects.count(), 0)
+
+    def test_other_teachers_classroom_rejected(self):
+        with self.assertRaises(ValidationError):
+            assign_activities_to_classroom(self.other_room, [self.a1, self.a2], self.day, self.teacher)
+
+    def test_view_post_and_access(self):
+        url = reverse("assignments:assign_classroom")
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.client.force_login(self.teacher)
+        resp = self.client.post(url, {
+            "classroom": self.room.pk, "date": self.day.isoformat(),
+            "activities": [self.a1.pk, self.a2.pk],
+        })
+        self.assertRedirects(resp, reverse("children:child_list"))
+        self.assertEqual(DailyAssignment.objects.count(), 4)
+
+

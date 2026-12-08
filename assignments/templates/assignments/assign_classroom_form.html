@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4" style="max-width: 720px;">
+  <h1 class="h4 mb-1">Assign activities to a whole classroom</h1>
+  <p class="text-muted small">Each child is checked separately. Children who cannot take the activities are skipped and listed afterwards.</p>
+
+  <form method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="mb-3">
+      <label class="form-label" for="{{ form.classroom.id_for_label }}">Classroom</label>
+      {{ form.classroom }}
+      {% for error in form.classroom.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label" for="{{ form.date.id_for_label }}">Date</label>
+      {{ form.date }}
+      {% for error in form.date.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label d-block">Activities</label>
+      {% for checkbox in form.activities %}
+        <div class="form-check">
+          {{ checkbox.tag }}
+          <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
+        </div>
+      {% empty %}
+        <p class="text-muted">Choose a classroom to see the activities for its age group.</p>
+      {% endfor %}
+      <div class="form-text">{{ form.activities.help_text }}</div>
+      {% for error in form.activities.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+    </div>
+
+    <button type="submit" class="btn btn-primary">Assign to classroom</button>
+    <a href="{% url 'children:child_list' %}" class="btn btn-link">Cancel</a>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var room = document.getElementById("{{ form.classroom.id_for_label }}");
+  var date = document.getElementById("{{ form.date.id_for_label }}");
+  if (!room) return;
+  room.addEventListener("change", function () {
+    var params = new URLSearchParams(window.location.search);
+    if (room.value) { params.set("classroom", room.value); } else { params.delete("classroom"); }
+    if (date && date.value) { params.set("date", date.value); }
+    window.location.search = params.toString();
+  });
+});
+</script>
+{% endblock %}

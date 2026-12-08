@@ -1,5 +1,5 @@
 from datetime import date as date_cls
-
+from children.models import Child, Classroom
 from django.apps import apps
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
@@ -97,7 +97,13 @@ def _check_age_rule(child, activity):
             f"Activity {activity.title} is for age group {activity.age_group}, "
             f"but {child.full_name} is in an age group {child_age} classroom."
         )
+def classrooms_for_teacher(teacher):
+    return Classroom.objects.filter(teacher=teacher).order_by("name")
 
+
+@transaction.atomic
+def _noop():  # placeholder removed below
+    pass
 
 # ---------- commands ----------
 
@@ -154,3 +160,40 @@ def delete_assignment(assignment, teacher):
             "This assignment cannot be deleted because it has already been evaluated."
         )
     assignment.delete()
+
+
+def classrooms_for_teacher(teacher):
+    return Classroom.objects.filter(teacher=teacher).order_by("name")
+
+
+def assign_activities_to_classroom(classroom, activities, date, teacher):
+    """
+    Assign the same activities to every child in the teacher's own classroom.
+    Each child goes through assign_activities (ownership, age rule, 2-3 per day).
+    A child who fails is skipped. Returns {"assigned": [child, ...], "skipped": [(child, reason), ...]}.
+    """
+    if getattr(teacher, "role", None) != "TEACHER" or classroom.teacher_id != teacher.pk:
+        raise ValidationError("You can only assign activities to your own classroom.")
+    activities = list(dict.fromkeys(activities))
+    if not activities:
+        raise ValidationError("Select at least one activity.")
+    for activity in activities:
+        _check_activity_allowed(activity, teacher)
+        if activity.age_group != classroom.age_group:
+            raise ValidationError(
+                f"Activity {activity.title} is for age group {activity.age_group}, "
+                f"but {classroom.name} is an age group {classroom.age_group} classroom."
+            )
+    children = list(classroom.children.select_related("classroom").order_by("full_name"))
+    if not children:
+        raise ValidationError("This classroom has no children.")
+
+    assigned, skipped = [], []
+    for child in children:
+        try:
+            assign_activities(child, activities, date, teacher)
+        except ValidationError as exc:
+            skipped.append((child, " ".join(exc.messages)))
+        else:
+            assigned.append(child)
+    return {"assigned": assigned, "skipped": skipped}

@@ -25,9 +25,8 @@
           </div>
           <div class="card-footer bg-transparent d-flex gap-2">
             <a class="btn btn-outline-secondary btn-sm" href="{% url 'activities:detail' a.pk %}">Details</a>
-            {% if a.status == "APPROVED" %}
-              {# TODO next task: replace with {% url 'assignments:assign' %}?activity={{ a.pk }} #}
-              <a class="btn btn-primary btn-sm" href="#" data-activity-id="{{ a.pk }}">Assign</a>
+            {% if a.status == "APPROVED" and user.role == "TEACHER" %}
+              <a class="btn btn-primary btn-sm" href="{% url 'assignments:assign' %}?activity={{ a.pk }}">Assign</a>
             {% endif %}
           </div>
         </div>

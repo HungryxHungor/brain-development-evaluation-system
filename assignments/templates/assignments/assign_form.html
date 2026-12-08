@@ -32,7 +32,7 @@
           <label class="form-check-label" for="{{ checkbox.id_for_label }}">{{ checkbox.choice_label }}</label>
         </div>
       {% empty %}
-        <p class="text-muted">No activities available for this selection.</p>
+        <p class="text-muted">Choose a child to see the activities for their age group.</p>
       {% endfor %}
       <div class="form-text">{{ form.activities.help_text }}</div>
       {% for error in form.activities.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
@@ -41,4 +41,20 @@
     <button type="submit" class="btn btn-primary">Save assignments</button>
   </form>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var child = document.getElementById("{{ form.child.id_for_label }}");
+  var date = document.getElementById("{{ form.date.id_for_label }}");
+  if (!child) return;
+  child.addEventListener("change", function () {
+    var params = new URLSearchParams(window.location.search);
+    if (child.value) { params.set("child", child.value); } else { params.delete("child"); }
+    if (date && date.value) { params.set("date", date.value); }
+    window.location.search = params.toString();
+  });
+});
+</script>
 {% endblock %}
