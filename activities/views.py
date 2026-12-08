@@ -8,8 +8,14 @@ from django.http import HttpResponseRedirect
 from accounts.permissions import AdminRequiredMixin, TeacherRequiredMixin
 
 from . import services
-from .forms import ActivityFilterForm, ActivityForm
+from .forms import ActivityFilterForm, ActivityForm, TeacherActivityForm
 from .models import Activity
+
+
+from django.contrib import messages
+from django.core.exceptions import PermissionDenied
+from django.http import HttpResponseRedirect
+
 
 
 class AdminOrTeacherRequiredMixin(LoginRequiredMixin, UserPassesTestMixin):
@@ -103,3 +109,64 @@ class AdminActivityUpdateView(AdminRequiredMixin, SuccessMessageMixin, UpdateVie
         ctx["page_title"] = "Edit library activity"
         return ctx
 # Create your views here.
+
+
+class MyActivityListView(TeacherRequiredMixin, ListView):
+    template_name = "activities/my_list.html"
+    context_object_name = "activities"
+    paginate_by = 20
+
+    def get_queryset(self):
+        return services.get_my_activities(self.request.user)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        for activity in context["activities"]:
+            activity.can_edit = services.can_teacher_edit(activity, self.request.user)
+        return context
+
+
+class MyActivityCreateView(TeacherRequiredMixin, CreateView):
+    form_class = TeacherActivityForm
+    template_name = "activities/my_form.html"
+    success_url = reverse_lazy("activities:my_list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Create my activity"
+        return context
+
+    def form_valid(self, form):
+        self.object = services.create_teacher_activity(
+            teacher=self.request.user, data=form.cleaned_data
+        )
+        messages.success(self.request, "Activity submitted. Status: Pending approval.")
+        return HttpResponseRedirect(self.get_success_url())
+
+
+class MyActivityUpdateView(TeacherRequiredMixin, UpdateView):
+    form_class = TeacherActivityForm
+    template_name = "activities/my_form.html"
+    success_url = reverse_lazy("activities:my_list")
+
+    def get_queryset(self):
+        # Ownership: other teachers' activities -> 404
+        return services.get_my_activities(self.request.user)
+
+    def get_object(self, queryset=None):
+        activity = super().get_object(queryset)
+        if not services.can_teacher_edit(activity, self.request.user):
+            raise PermissionDenied
+        return activity
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["page_title"] = "Edit my activity"
+        return context
+
+    def form_valid(self, form):
+        self.object = services.update_teacher_activity(
+            activity=self.object, teacher=self.request.user, data=form.cleaned_data
+        )
+        messages.success(self.request, "Activity updated.")
+        return HttpResponseRedirect(self.get_success_url())

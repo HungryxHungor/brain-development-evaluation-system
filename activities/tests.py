@@ -2,7 +2,8 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Activity, ActivityCategory
+from activities import services
+from activities.models import Activity, ActivityCategory
 
 User = get_user_model()
 PW = "pw12345!xyz"
@@ -219,3 +220,214 @@ class SearchFilterPaginationTests(Base):
         self.assertEqual(len(resp2.context["activities"]), 4)
 
 # Create your tests here.
+
+
+def make_activity(owner, title="Block tower", status=Activity.Status.PENDING, **kw):
+    category = kw.pop("category", None) or ActivityCategory.objects.get_or_create(name="FineMotor and Creative Arts")[0]
+    return Activity.objects.create(
+        title=title,
+        description="d",
+        instructions="i",
+        objective="o",
+        category=category,
+        age_group=3,
+        est_minutes=10,
+        created_by=owner,
+        status=status,
+        **kw,
+    )
+
+
+class BaseActivityTest(TestCase):
+    def setUp(self):
+        self.teacher = make_user("teacher1", "TEACHER")
+        self.other_teacher = make_user("teacher2", "TEACHER")
+        self.parent = make_user("parent1", "PARENT")
+        self.admin = make_user("admin1", "ADMIN")
+        self.category = ActivityCategory.objects.create(name="Language")
+        self.payload = {
+            "title": "Story circle",
+            "description": "Children share a story.",
+            "instructions": "Sit in a circle.",
+            "materials": "",
+            "objective": "Language development",
+            "category": self.category.pk,
+            "age_group": 4,
+            "difficulty": "EASY",
+            "est_minutes": 15,
+            "reference_url": "",
+        }
+
+
+class MyActivityRoleAccessTests(BaseActivityTest):
+    urls_get = ["activities:my_list", "activities:my_create"]
+
+    def test_teacher_allowed(self):
+        self.client.force_login(self.teacher)
+        for name in self.urls_get:
+            self.assertEqual(self.client.get(reverse(name)).status_code, 200)
+
+    def test_parent_and_admin_forbidden(self):
+        for user in (self.parent, self.admin):
+            self.client.force_login(user)
+            for name in self.urls_get:
+                self.assertEqual(self.client.get(reverse(name)).status_code, 403)
+
+    def test_anonymous_blocked(self):
+        for name in self.urls_get:
+            resp = self.client.get(reverse(name))
+            self.assertIn(resp.status_code, (302, 403))
+
+    def test_parent_and_admin_cannot_post_create(self):
+        for user in (self.parent, self.admin):
+            self.client.force_login(user)
+            resp = self.client.post(reverse("activities:my_create"), self.payload)
+            self.assertEqual(resp.status_code, 403)
+        self.assertEqual(Activity.objects.count(), 0)
+
+    def test_parent_and_admin_cannot_edit(self):
+        activity = make_activity(self.teacher)
+        for user in (self.parent, self.admin):
+            self.client.force_login(user)
+            resp = self.client.get(reverse("activities:my_edit", args=[activity.pk]))
+            self.assertEqual(resp.status_code, 403)
+
+
+class CreateActivityTests(BaseActivityTest):
+    def setUp(self):
+        super().setUp()
+        self.client.force_login(self.teacher)
+        self.url = reverse("activities:my_create")
+
+    def test_create_sets_pending_teacher_source(self):
+        resp = self.client.post(self.url, self.payload)
+        self.assertRedirects(resp, reverse("activities:my_list"))
+        activity = Activity.objects.get()
+        self.assertEqual(activity.status, Activity.Status.PENDING)
+        self.assertEqual(activity.source_type, Activity.SourceType.TEACHER)
+        self.assertEqual(activity.created_by, self.teacher)
+        self.assertIsNone(activity.reference_url)
+
+    def test_create_with_url_sets_internet_source(self):
+        self.payload["reference_url"] = "https://example.com/activity"
+        self.client.post(self.url, self.payload)
+        activity = Activity.objects.get()
+        self.assertEqual(activity.source_type, Activity.SourceType.INTERNET)
+        self.assertEqual(activity.status, Activity.Status.PENDING)
+
+    def test_invalid_url_rejected(self):
+        self.payload["reference_url"] = "not a url"
+        resp = self.client.post(self.url, self.payload)
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn("reference_url", resp.context["form"].errors)
+        self.assertEqual(Activity.objects.count(), 0)
+
+    def test_required_fields(self):
+        for field in ("title", "description", "objective", "category", "age_group"):
+            data = dict(self.payload)
+            data[field] = ""
+            resp = self.client.post(self.url, data)
+            self.assertEqual(resp.status_code, 200, field)
+            self.assertIn(field, resp.context["form"].errors, field)
+        self.assertEqual(Activity.objects.count(), 0)
+
+    def test_posted_status_and_source_are_ignored(self):
+        self.payload.update({"status": "APPROVED", "source_type": "LIBRARY"})
+        self.client.post(self.url, self.payload)
+        activity = Activity.objects.get()
+        self.assertEqual(activity.status, Activity.Status.PENDING)
+        self.assertEqual(activity.source_type, Activity.SourceType.TEACHER)
+
+
+class MyActivitiesListTests(BaseActivityTest):
+    def test_shows_only_own_activities_with_status(self):
+        make_activity(self.teacher, title="Mine one")
+        make_activity(self.other_teacher, title="Theirs one")
+        self.client.force_login(self.teacher)
+        resp = self.client.get(reverse("activities:my_list"))
+        self.assertContains(resp, "Mine one")
+        self.assertContains(resp, "Pending")
+        self.assertNotContains(resp, "Theirs one")
+
+    def test_edit_link_only_for_editable(self):
+        pending = make_activity(self.teacher, title="P")
+        approved = make_activity(self.teacher, title="A", status=Activity.Status.APPROVED)
+        self.client.force_login(self.teacher)
+        resp = self.client.get(reverse("activities:my_list"))
+        self.assertContains(resp, reverse("activities:my_edit", args=[pending.pk]))
+        self.assertNotContains(resp, reverse("activities:my_edit", args=[approved.pk]))
+
+
+class EditActivityTests(BaseActivityTest):
+    def edit_url(self, activity):
+        return reverse("activities:my_edit", args=[activity.pk])
+
+    def test_edit_own_pending(self):
+        activity = make_activity(self.teacher)
+        self.client.force_login(self.teacher)
+        self.payload["title"] = "Updated"
+        resp = self.client.post(self.edit_url(activity), self.payload)
+        self.assertRedirects(resp, reverse("activities:my_list"))
+        activity.refresh_from_db()
+        self.assertEqual(activity.title, "Updated")
+        self.assertEqual(activity.status, Activity.Status.PENDING)
+
+    def test_edit_own_draft(self):
+        activity = make_activity(self.teacher, status=Activity.Status.DRAFT)
+        self.client.force_login(self.teacher)
+        self.assertEqual(self.client.get(self.edit_url(activity)).status_code, 200)
+
+    def test_edit_url_toggles_source_type(self):
+        activity = make_activity(self.teacher)
+        self.client.force_login(self.teacher)
+        self.payload["reference_url"] = "https://example.com/x"
+        self.client.post(self.edit_url(activity), self.payload)
+        activity.refresh_from_db()
+        self.assertEqual(activity.source_type, Activity.SourceType.INTERNET)
+        self.payload["reference_url"] = ""
+        self.client.post(self.edit_url(activity), self.payload)
+        activity.refresh_from_db()
+        self.assertEqual(activity.source_type, Activity.SourceType.TEACHER)
+        self.assertIsNone(activity.reference_url)
+
+    def test_cannot_edit_approved_or_removed(self):
+        self.client.force_login(self.teacher)
+        for status in (Activity.Status.APPROVED, Activity.Status.REMOVED):
+            activity = make_activity(self.teacher, status=status)
+            self.assertEqual(self.client.get(self.edit_url(activity)).status_code, 403)
+            self.payload["title"] = "Hacked"
+            self.assertEqual(
+                self.client.post(self.edit_url(activity), self.payload).status_code, 403
+            )
+            activity.refresh_from_db()
+            self.assertNotEqual(activity.title, "Hacked")
+
+    def test_cannot_edit_other_teachers_activity(self):
+        activity = make_activity(self.other_teacher)
+        self.client.force_login(self.teacher)
+        self.assertEqual(self.client.get(self.edit_url(activity)).status_code, 404)
+        self.assertEqual(
+            self.client.post(self.edit_url(activity), self.payload).status_code, 404
+        )
+
+
+class VisibilityServiceTests(BaseActivityTest):
+    def test_usable_activities_rule(self):
+        own_pending = make_activity(self.teacher, title="own pending")
+        own_removed = make_activity(self.teacher, title="own removed", status=Activity.Status.REMOVED)
+        other_pending = make_activity(self.other_teacher, title="other pending")
+        other_approved = make_activity(
+            self.other_teacher, title="other approved", status=Activity.Status.APPROVED
+        )
+        usable = set(services.get_activities_usable_by_teacher(self.teacher))
+        self.assertIn(own_pending, usable)
+        self.assertIn(other_approved, usable)
+        self.assertNotIn(other_pending, usable)
+        self.assertNotIn(own_removed, usable)
+
+    def test_other_teacher_sees_it_after_approval(self):
+        activity = make_activity(self.teacher)
+        self.assertNotIn(activity, services.get_activities_usable_by_teacher(self.other_teacher))
+        activity.status = Activity.Status.APPROVED
+        activity.save()
+        self.assertIn(activity, services.get_activities_usable_by_teacher(self.other_teacher))
