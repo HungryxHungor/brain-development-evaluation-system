@@ -20,7 +20,7 @@
       <dt class="col-sm-3">Source</dt><dd class="col-sm-9">{{ activity.get_source_type_display }}</dd>
       <dt class="col-sm-3">Reference</dt><dd class="col-sm-9">{% include "dashboard_admin/_reference_link.html" %}</dd>
       <dt class="col-sm-3">Created by</dt>
-      <dd class="col-sm-9">{{ activity.created_by.full_name|default:activity.created_by.username }}</dd>
+      <dd class="col-sm-9">{% if activity.created_by %}{{ activity.created_by.full_name|default:activity.created_by.username }}{% else %}Library (no owner){% endif %}</dd>
       <dt class="col-sm-3">Description</dt><dd class="col-sm-9">{{ activity.description|linebreaks }}</dd>
       <dt class="col-sm-3">Instructions</dt><dd class="col-sm-9">{{ activity.instructions|linebreaks }}</dd>
       <dt class="col-sm-3">Materials</dt><dd class="col-sm-9">{{ activity.materials|default:"—"|linebreaks }}</dd>
